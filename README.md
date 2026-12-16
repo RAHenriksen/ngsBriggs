@@ -3,7 +3,7 @@ a fast regression method to estimate postmortem damage
 
 
 ## INSTALLATION & REQUIREMENTS
-ngsBriggs needs [htslib](https://github.com/samtools/htslib) (a version with `bam_set1`) and the header-only [Eigen](https://eigen.tuxfamily.org) library.
+ngsBriggs needs [htslib](https://github.com/samtools/htslib) (a version with `bam_set1`).
 
 ```
 git clone https://github.com/RAHenriksen/ngsBriggs.git
@@ -11,19 +11,17 @@ cd ngsBriggs
 make
 ```
 
-Plain `make` clones htslib (newest `develop`) into `./htslib` and Eigen 3.4.0 into `./eigen` if they are not there, and builds against them. To use existing installations instead:
+Plain `make` clones htslib (newest `develop`) into `./htslib` if it is not there, and builds against it. To use an existing htslib instead:
 
 ```
 make HTSSRC=/path/to/htslib            # a compiled htslib source tree
 make HTSSRC=systemwide                 # a systemwide htslib (-lhts)
-make EIGEN=/usr/include/eigen3         # an existing Eigen (the directory containing Eigen/Core)
 ```
 
-On macOS with Homebrew (`brew install htslib eigen`):
+On macOS with Homebrew (`brew install htslib`):
 
 ```
-CPPFLAGS="-I$(brew --prefix)/include" LDFLAGS="-L$(brew --prefix)/lib" \
-  make HTSSRC=systemwide EIGEN="$(brew --prefix eigen)/include/eigen3"
+CPPFLAGS="-I$(brew --prefix)/include" LDFLAGS="-L$(brew --prefix)/lib" make HTSSRC=systemwide
 ```
 
 ### Tests

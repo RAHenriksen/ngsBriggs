@@ -69,28 +69,6 @@ HTSLIB_BRANCH = develop
 	$(MAKE) -C $(HTSSRC)
 
 
-#Eigen (header only):
-# - make EIGEN=/path/to/eigen   use an existing Eigen (the directory containing Eigen/Core),
-#                               e.g. /usr/include/eigen3 or $(brew --prefix eigen)/include/eigen3
-# - make                        use ./eigen, cloned by make (Eigen $(EIGEN_BRANCH)) if missing
-EIGEN_URL    = https://gitlab.com/libeigen/eigen.git
-EIGEN_BRANCH = 3.4.0
-
-ifdef EIGEN
-$(info EIGEN defined: $(EIGEN))
-else
-$(info EIGEN not defined; using ./eigen (Eigen $(EIGEN_BRANCH), fetched by make))
-EIGEN := $(CURDIR)/eigen
-EIGEN_DEP := .eigen
-endif
-CPPFLAGS += -I"$(EIGEN)"
-
-.PHONY: .eigen
-
-.eigen:
-	@if [ ! -e eigen/Eigen/Core ]; then \
-	  git clone --depth 1 --branch $(EIGEN_BRANCH) $(EIGEN_URL) eigen || exit 1; \
-	fi
 
 
 
@@ -149,8 +127,8 @@ version.h:
 
 -include $(OBJ:.o=.d)
 
-#objects include htslib and Eigen headers, so ./htslib and ./eigen must be in place first (also with make -j)
-$(OBJ): | $(HTSLIB_DEP) $(EIGEN_DEP) version.h
+#objects include htslib headers, so ./htslib must be in place first (also with make -j)
+$(OBJ): | $(HTSLIB_DEP) version.h
 
 %.o: %.c
 	$(CC) -c  $(CFLAGS) $*.c

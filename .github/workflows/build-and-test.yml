@@ -14,10 +14,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # plain make, as users do: make fetches htslib develop and Eigen
+          # plain make, as users do: make fetches htslib develop
           - { compiler: gcc,   cc: gcc,   cxx: g++,     htslib: fetched }
           - { compiler: clang, cc: clang, cxx: clang++, htslib: fetched }
-          # systemwide htslib and Eigen from apt
+          # systemwide htslib from apt
           - { compiler: gcc,   cc: gcc,   cxx: g++,     htslib: systemwide }
     env:
       CC: ${{ matrix.cc }}
@@ -32,13 +32,13 @@ jobs:
         sudo apt-get install -y --no-install-recommends \
           zlib1g-dev libbz2-dev liblzma-dev libcurl4-openssl-dev libssl-dev samtools
         if [ "${{ matrix.htslib }}" = systemwide ]; then
-          sudo apt-get install -y --no-install-recommends libhts-dev libeigen3-dev
+          sudo apt-get install -y --no-install-recommends libhts-dev
         fi
 
     - name: Compile ngsBriggs
       run: |
         if [ "${{ matrix.htslib }}" = systemwide ]; then
-          make -j"$(nproc)" HTSSRC=systemwide EIGEN=/usr/include/eigen3
+          make -j"$(nproc)" HTSSRC=systemwide
         else
           make -j"$(nproc)"
         fi
@@ -70,13 +70,13 @@ jobs:
     - name: Install dependencies
       env:
         HOMEBREW_NO_AUTO_UPDATE: 1
-      run: brew install htslib samtools eigen
+      run: brew install htslib samtools
 
     - name: Compile ngsBriggs
       run: |
         P="$(brew --prefix)"
         CPPFLAGS="-I$P/include" LDFLAGS="-L$P/lib" \
-          make -j"$(sysctl -n hw.ncpu)" HTSSRC=systemwide EIGEN="$(brew --prefix eigen)/include/eigen3"
+          make -j"$(sysctl -n hw.ncpu)" HTSSRC=systemwide
 
     - name: Smoke test
       run: |

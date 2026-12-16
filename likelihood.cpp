@@ -5,8 +5,6 @@
 #include <cassert>
 #include <zlib.h>
 #include <cmath>
-#include <Eigen/Core>
-#include <Eigen/Eigenvalues> //sort and merge
 #include <ctime>
 
 #include "profile.h"
@@ -632,8 +630,7 @@ void nb_loglike_complex3_grad_full(const double *x,double *y,const void *ptr){
 }
 
 void loglike_complex3_hessian_full_b(const double *x, double ** z, double * freqCT, double * freqGA, double * scaleCT, double * scaleGA, double * seqError, int BinNum, double * LEN, double * freqLEN, double eps,int ncycle){
-    Eigen::Matrix4d A, B;
-    A = Eigen::Matrix4d::Zero();
+    double A[4][4] = {{0}}, B[4][4];
     double lambda = x[0];
     double delta = x[1];
     double delta_s = x[2];
@@ -966,32 +963,31 @@ void loglike_complex3_hessian_full_b(const double *x, double ** z, double * freq
         freq_lambda_nv[4] = freqGA3_lambda_nv; freq_lambda_nv[5] = -freqGA3_lambda_nv; freq_lambda_nv[6] = freqGA4_lambda_nv; freq_lambda_nv[7] = -freqGA4_lambda_nv;
         for (int j=0;j<8;j++){
             if (freq[j]>0){
-                A(0,0) += -count[j]/pow(freq[j],2)*pow(freq_lambda[j],2)+count[j]/freq[j]*freq_lambda2[j];
-                A(0,1) += -count[j]/pow(freq[j],2)*freq_lambda[j]*freq_delta[j]+count[j]/freq[j]*freq_lambda_delta[j];
-                A(0,2) += -count[j]/pow(freq[j],2)*freq_lambda[j]*freq_deltas[j]+count[j]/freq[j]*freq_lambda_deltas[j];
-                A(0,3) += -count[j]/pow(freq[j],2)*freq_lambda[j]*freq_nv[j]+count[j]/freq[j]*freq_lambda_nv[j];
-                A(1,1) += -count[j]/pow(freq[j],2)*pow(freq_delta[j],2);
-                A(1,2) += -count[j]/pow(freq[j],2)*freq_delta[j]*freq_deltas[j];
-                A(1,3) += -count[j]/pow(freq[j],2)*freq_delta[j]*freq_nv[j]+count[j]/freq[j]*freq_delta_nv[j];
-                A(2,2) += -count[j]/pow(freq[j],2)*pow(freq_deltas[j],2);
-                A(2,3) += -count[j]/pow(freq[j],2)*freq_deltas[j]*freq_nv[j]+count[j]/freq[j]*freq_deltas_nv[j];
-                A(3,3) += -count[j]/pow(freq[j],2)*pow(freq_nv[j],2)+count[j]/freq[j]*freq_nv2[j];
+                A[0][0] += -count[j]/pow(freq[j],2)*pow(freq_lambda[j],2)+count[j]/freq[j]*freq_lambda2[j];
+                A[0][1] += -count[j]/pow(freq[j],2)*freq_lambda[j]*freq_delta[j]+count[j]/freq[j]*freq_lambda_delta[j];
+                A[0][2] += -count[j]/pow(freq[j],2)*freq_lambda[j]*freq_deltas[j]+count[j]/freq[j]*freq_lambda_deltas[j];
+                A[0][3] += -count[j]/pow(freq[j],2)*freq_lambda[j]*freq_nv[j]+count[j]/freq[j]*freq_lambda_nv[j];
+                A[1][1] += -count[j]/pow(freq[j],2)*pow(freq_delta[j],2);
+                A[1][2] += -count[j]/pow(freq[j],2)*freq_delta[j]*freq_deltas[j];
+                A[1][3] += -count[j]/pow(freq[j],2)*freq_delta[j]*freq_nv[j]+count[j]/freq[j]*freq_delta_nv[j];
+                A[2][2] += -count[j]/pow(freq[j],2)*pow(freq_deltas[j],2);
+                A[2][3] += -count[j]/pow(freq[j],2)*freq_deltas[j]*freq_nv[j]+count[j]/freq[j]*freq_deltas_nv[j];
+                A[3][3] += -count[j]/pow(freq[j],2)*pow(freq_nv[j],2)+count[j]/freq[j]*freq_nv2[j];
             }
         }
      
     }
-    A(1,0) = A(0,1); A(2,0) = A(0,2); A(3,0) = A(0,3); A(2,1) = A(1,2); A(3,1) = A(1,3); A(3,2) = A(2,3);
-    B = -A.inverse();
+    A[1][0] = A[0][1]; A[2][0] = A[0][2]; A[3][0] = A[0][3]; A[2][1] = A[1][2]; A[3][1] = A[1][3]; A[3][2] = A[2][3];
+    neg_inv4x4(A,B);
     for (int i=0;i<4;i++){
         for (int j=0;j<4;j++){
-            z[i][j] = B(i,j);
+            z[i][j] = B[i][j];
         }
     }
 }
 
 void loglike_complex3_hessian_full_nb(const double *x, double ** z, double * freqCT, double * freqGA, double * scaleCT, double * scaleGA, double * seqError, int BinNum, double * LEN, double * freqLEN, double eps,int ncycle){
-    Eigen::Matrix4d A, B;
-    A = Eigen::Matrix4d::Zero();
+    double A[4][4] = {{0}}, B[4][4];
     double lambda = x[0];
     double delta = x[1];
     double delta_s = x[2];
@@ -1318,26 +1314,26 @@ void loglike_complex3_hessian_full_nb(const double *x, double ** z, double * fre
         freq_lambda_nv[4] = freqGA3_lambda_nv; freq_lambda_nv[5] = -freqGA3_lambda_nv; freq_lambda_nv[6] = freqGA4_lambda_nv; freq_lambda_nv[7] = -freqGA4_lambda_nv;
         for (int j=0;j<8;j++){
             if (freq[j]>0){
-                A(0,0) += -count[j]/pow(freq[j],2)*pow(freq_lambda[j],2)+count[j]/freq[j]*freq_lambda2[j];
-                A(0,1) += -count[j]/pow(freq[j],2)*freq_lambda[j]*freq_delta[j]+count[j]/freq[j]*freq_lambda_delta[j];
-                A(0,2) += -count[j]/pow(freq[j],2)*freq_lambda[j]*freq_deltas[j]+count[j]/freq[j]*freq_lambda_deltas[j];
-                A(0,3) += -count[j]/pow(freq[j],2)*freq_lambda[j]*freq_nv[j]+count[j]/freq[j]*freq_lambda_nv[j];
-                A(1,1) += -count[j]/pow(freq[j],2)*pow(freq_delta[j],2);
-                A(1,2) += -count[j]/pow(freq[j],2)*freq_delta[j]*freq_deltas[j];
-                A(1,3) += -count[j]/pow(freq[j],2)*freq_delta[j]*freq_nv[j]+count[j]/freq[j]*freq_delta_nv[j];
-                A(2,2) += -count[j]/pow(freq[j],2)*pow(freq_deltas[j],2);
-                A(2,3) += -count[j]/pow(freq[j],2)*freq_deltas[j]*freq_nv[j]+count[j]/freq[j]*freq_deltas_nv[j];
-                A(3,3) += -count[j]/pow(freq[j],2)*pow(freq_nv[j],2)+count[j]/freq[j]*freq_nv2[j];
+                A[0][0] += -count[j]/pow(freq[j],2)*pow(freq_lambda[j],2)+count[j]/freq[j]*freq_lambda2[j];
+                A[0][1] += -count[j]/pow(freq[j],2)*freq_lambda[j]*freq_delta[j]+count[j]/freq[j]*freq_lambda_delta[j];
+                A[0][2] += -count[j]/pow(freq[j],2)*freq_lambda[j]*freq_deltas[j]+count[j]/freq[j]*freq_lambda_deltas[j];
+                A[0][3] += -count[j]/pow(freq[j],2)*freq_lambda[j]*freq_nv[j]+count[j]/freq[j]*freq_lambda_nv[j];
+                A[1][1] += -count[j]/pow(freq[j],2)*pow(freq_delta[j],2);
+                A[1][2] += -count[j]/pow(freq[j],2)*freq_delta[j]*freq_deltas[j];
+                A[1][3] += -count[j]/pow(freq[j],2)*freq_delta[j]*freq_nv[j]+count[j]/freq[j]*freq_delta_nv[j];
+                A[2][2] += -count[j]/pow(freq[j],2)*pow(freq_deltas[j],2);
+                A[2][3] += -count[j]/pow(freq[j],2)*freq_deltas[j]*freq_nv[j]+count[j]/freq[j]*freq_deltas_nv[j];
+                A[3][3] += -count[j]/pow(freq[j],2)*pow(freq_nv[j],2)+count[j]/freq[j]*freq_nv2[j];
             }
         }
     }
-    A(1,0) = A(0,1); A(2,0) = A(0,2); A(3,0) = A(0,3); A(2,1) = A(1,2); A(3,1) = A(1,3); A(3,2) = A(2,3);
+    A[1][0] = A[0][1]; A[2][0] = A[0][2]; A[3][0] = A[0][3]; A[2][1] = A[1][2]; A[3][1] = A[1][3]; A[3][2] = A[2][3];
     //cout<<A<<"\n\n";
-    B = -A.inverse();
+    neg_inv4x4(A,B);
     //cout<<B<<"\n";
     for (int i=0;i<4;i++){
         for (int j=0;j<4;j++){
-            z[i][j] = B(i,j);
+            z[i][j] = B[i][j];
         }
     }
 }
