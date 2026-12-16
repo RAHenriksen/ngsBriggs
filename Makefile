@@ -113,9 +113,7 @@ ngsbriggs: version.h $(OBJ)
 
 
 testclean:
-	rm -f test/acc2taxid.map.gzf570b1db7c.dedup.filtered.rname.bam.bin
-	rm -f test/data/f570b1db7c.dedup.filtered.rname.bam
-	rm -rf test/output test/logfile version.h 
+	rm -rf test/output
 
 clean: testclean
 	rm  -f *.o *.d $(PROGRAMS) version.h *~

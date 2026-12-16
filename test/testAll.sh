@@ -106,7 +106,7 @@ for r in 0 1; do
     if run $name $BIN -bam $DATA/${PREFIX}_eps10.sorted.MD.coord.bam -model nb -eps 0.1 \
             -ibam $DATA/${PREFIX}_eps10.sorted.MD.coord.bam -obam "$obam" -isrecal $r -nthread "$NTHREAD"; then
         samtools view "$obam" >"$OUT/$name.sam"
-        samtools view "${PREFIX}_eps10.sorted.MD.scores.r$r.bam" >"$OUT/$name.expected.sam"
+        samtools view "$EXP/${PREFIX}_eps10.sorted.MD.scores.r$r.bam" >"$OUT/$name.expected.sam"
         check $name "$OUT/$name.expected.sam" "$OUT/$name.sam"
     fi
 done
