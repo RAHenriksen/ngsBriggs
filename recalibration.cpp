@@ -3,6 +3,8 @@
 #include <cstdio>
 #include <cassert>
 
+#include <pthread.h>
+
 #include "misc.h"
 #include "recalibration.h"
 
