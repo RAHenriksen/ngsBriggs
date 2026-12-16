@@ -7,7 +7,7 @@
 
 int helppage(FILE *fp){
     fprintf(fp,"ngsBriggs version %s: %s\n\n",NGSBRIGGS_RELEASE,NGSBRIGGS_VERSION);
-    fprintf(fp,"\t-> ./ngsBriggs -bam -tab -ref -len -ibam -iref -obam -otab -oinf -olen -model -eps -isrecal -olik -nthreads\n");
+    fprintf(fp,"\t-> ./ngsbriggs -bam -tab -ref -len -bdamage -rlens -ibam -iref -obam -otab -oinf -olen -model -eps -isrecal -nthread\n");
     fprintf(fp,"\t-> -bam: The bam file for inference;\n");
     fprintf(fp,"\t-> -tab: The table file for inference;\n");
     fprintf(fp,"\t-> -ref: The reference file for inference;\n");
@@ -21,8 +21,7 @@ int helppage(FILE *fp){
     fprintf(fp,"\t-> -model: Specifying the model, either b (the biotin model) or nb (the non-biotin model);\n");
     fprintf(fp,"\t-> -eps: The overall modern contamination rate, the value should be within the interval [0,1);\n");
     fprintf(fp,"\t-> -isrecal: Choose 1 if recalibration based on length is needed, otherwise 0 (default);\n");
-    fprintf(fp,"\t-> -olik: The output nucleotide likelihood file;\n");
-    fprintf(fp,"\t-> -nthreads: Choose the number of threads to speed up the recalibration process.\n");
+    fprintf(fp,"\t-> -nthread: Choose the number of threads to speed up the recalibration process.\n");
     fprintf(fp,"\t-> -bdamage: The mismatch matrix in bdamage format for metagenomic framework.\n");
     fprintf(fp,"\t-> -rlens: The read length distributions for metagenomic framework.\n");
     fprintf(fp,"\t-> -v|--version: Print ngsBriggs version, git commit and htslib version.\n");
