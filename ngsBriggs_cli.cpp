@@ -3,8 +3,10 @@
 #include <cstdlib>
 
 #include "ngsBriggs_cli.h"
+#include "version.h"
 
 int helppage(FILE *fp){
+    fprintf(fp,"ngsBriggs version %s: %s\n\n",NGSBRIGGS_RELEASE,NGSBRIGGS_VERSION);
     fprintf(fp,"\t-> ./ngsBriggs -bam -tab -ref -len -ibam -iref -obam -otab -oinf -olen -model -eps -isrecal -olik -nthreads\n");
     fprintf(fp,"\t-> -bam: The bam file for inference;\n");
     fprintf(fp,"\t-> -tab: The table file for inference;\n");
@@ -23,6 +25,7 @@ int helppage(FILE *fp){
     fprintf(fp,"\t-> -nthreads: Choose the number of threads to speed up the recalibration process.\n");
     fprintf(fp,"\t-> -bdamage: The mismatch matrix in bdamage format for metagenomic framework.\n");
     fprintf(fp,"\t-> -rlens: The read length distributions for metagenomic framework.\n");
+    fprintf(fp,"\t-> -v|--version: Print ngsBriggs version, git commit and htslib version.\n");
     fprintf(fp,"\t-> Examples.\n");
     fprintf(fp,"\t-> ./ngsbriggs -model nb -bdamage data/Chr22_024_36_68_0097.bdamage.gz -rlens data/Chr22_024_36_68_0097.rlens.gz\n");
     fprintf(fp,"\t-> ./ngsbriggs -tab data/mismatch2.txt -len data/len.txt -model nb\n");

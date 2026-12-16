@@ -123,22 +123,34 @@ PROGRAMS = ngsbriggs
 
 all: $(PROGRAMS) misc
 
-PACKAGE_VERSION  = 0.01
-
+#version, first one found of:
+# 1) git checkout: git describe, e.g. v0.0.1 on a tag, v0.0.1-3-gabc1234(-dirty) after it
+# 2) source tarball: the VERSION file, which git archive fills in (see .gitattributes)
+# 3) unknown
+#the release is the tag part of the version, e.g. v0.0.1
 ifneq "$(wildcard .git)" ""
-PACKAGE_VERSION := $(shell git describe --always --dirty)
-version.h: $(if $(wildcard version.h),$(if $(findstring "$(PACKAGE_VERSION)",$(shell cat version.h)),,force))
+PACKAGE_VERSION := $(shell git describe --tags --match 'v[0-9]*' --always --dirty 2>/dev/null)
 endif
+ifeq "$(PACKAGE_VERSION)" ""
+PACKAGE_VERSION := $(shell sed -n 's/^\(v[0-9][^ ]*\).*/\1/p' VERSION 2>/dev/null)
+endif
+ifeq "$(PACKAGE_VERSION)" ""
+PACKAGE_VERSION := unknown
+endif
+PACKAGE_RELEASE := $(shell echo '$(PACKAGE_VERSION)' | sed -E 's/(-[0-9]+-g[0-9a-f]+)?(-dirty)?$$//')
+
+version.h: $(if $(wildcard version.h),$(if $(findstring "$(PACKAGE_VERSION)",$(shell cat version.h)),,force))
 
 version.h:
-	echo '#define NGSBRIGS_VERSION "$(PACKAGE_VERSION)"' > $@
+	echo '#define NGSBRIGGS_RELEASE "$(PACKAGE_RELEASE)"' > $@
+	echo '#define NGSBRIGGS_VERSION "$(PACKAGE_VERSION)"' >> $@
 
 .PHONY: all clean install install-all install-misc misc test
 
 -include $(OBJ:.o=.d)
 
 #objects include htslib and Eigen headers, so ./htslib and ./eigen must be in place first (also with make -j)
-$(OBJ): | $(HTSLIB_DEP) $(EIGEN_DEP)
+$(OBJ): | $(HTSLIB_DEP) $(EIGEN_DEP) version.h
 
 %.o: %.c
 	$(CC) -c  $(CFLAGS) $*.c
