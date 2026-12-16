@@ -16,12 +16,14 @@ jobs:
           # htslib from the system package manager
           - os: ubuntu-latest
             htslib: system
-          - os: macos-latest        # Apple Silicon
-            htslib: system
-          - os: macos-15-intel      # Intel
-            htslib: system
           # htslib built from source into ./htslib (the Makefile default)
           - os: ubuntu-latest
+            htslib: source
+          # macOS: htslib + samtools built from the samtools release tarball
+          # (Homebrew has no Intel bottles and took ~35 min to compile)
+          - os: macos-latest        # Apple Silicon
+            htslib: source
+          - os: macos-15-intel      # Intel
             htslib: source
 
     steps:
@@ -38,13 +40,26 @@ jobs:
 
       - name: Install dependencies (macOS)
         if: runner.os == 'macOS'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALL_CLEANUP: 1
         run: |
-          brew install htslib samtools eigen
+          # liblzma is not part of macOS; everything else is in the SDK
+          brew list xz >/dev/null 2>&1 || brew install xz
           P=$(brew --prefix)
-          echo "FLAGS=-O3 -std=c++14 -I$P/include -I$P/include/eigen3 -L$P/lib" >> "$GITHUB_ENV"
+          git clone -q --depth 1 --branch 3.4.0 https://gitlab.com/libeigen/eigen.git "$RUNNER_TEMP/eigen"
+          cd "$RUNNER_TEMP"
+          curl -fsSL https://github.com/samtools/samtools/releases/download/1.21/samtools-1.21.tar.bz2 | tar xj
+          cd samtools-1.21
+          (cd htslib-1.21 && ./configure --without-libdeflate CPPFLAGS="-I$P/include" LDFLAGS="-L$P/lib" && make -j4 lib-static)
+          ./configure --without-curses --with-htslib="$PWD/htslib-1.21" CPPFLAGS="-I$P/include" LDFLAGS="-L$P/lib"
+          make -j4
+          echo "$PWD" >> "$GITHUB_PATH"
+          echo "HTSSRC=$PWD/htslib-1.21" >> "$GITHUB_ENV"
+          echo "FLAGS=-O3 -std=c++14 -I$RUNNER_TEMP/eigen -I$P/include -L$P/lib" >> "$GITHUB_ENV"
 
-      - name: Fetch and build htslib from source
-        if: matrix.htslib == 'source'
+      - name: Fetch and build htslib from source (Linux)
+        if: runner.os == 'Linux' && matrix.htslib == 'source'
         run: |
           git clone --depth 1 --branch 1.21 --recurse-submodules https://github.com/samtools/htslib.git htslib
           make -C htslib -j4 lib-static
@@ -54,8 +69,9 @@ jobs:
           if [ "${{ matrix.htslib }}" = system ]; then
             make -j4 HTSSRC=systemwide FLAGS="$FLAGS"
           else
-            make -j4 FLAGS="$FLAGS"
+            make -j4 FLAGS="$FLAGS"   # HTSSRC from env on macOS, ./htslib on Linux
           fi
+          samtools --version | head -1
           ./ngsbriggs 2>&1 | head -3 || true
 
       - name: Test
