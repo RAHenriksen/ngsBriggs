@@ -61,12 +61,12 @@ Usage
 Example
 
 Inference of Briggs parameters with three different ways
-./ngsbriggs -bam data/Chr22_024_36_68_0097.sorted.MD.bam -ref data/chr22.fa -model nb
+./ngsbriggs -bam data/Chr22_024_36_68_0097.sorted.MD.bam -ref data/chr22.fa.gz -model nb
 ./ngsbriggs -model nb -bdamage data/Chr22_024_36_68_0097.bdamage.gz -rlens data/Chr22_024_36_68_0097.rlens.gz
 ./ngsbriggs -tab data/mismatch2.txt -len data/len.txt -model nb
 
 Inference of Briggs parameters with epsilon
-./ngsbriggs -bam data/Chr22_024_36_68_0097_eps10.sorted.MD.bam -ref data/chr22.fa -eps 0.1 -model nb
+./ngsbriggs -bam data/Chr22_024_36_68_0097_eps10.sorted.MD.bam -ref data/chr22.fa.gz -eps 0.1 -model nb
 
 Decontamination with epsilon
 ./ngsbriggs -bam data/Chr22_024_36_68_0097_eps10.sorted.MD.coord.bam -model nb -eps 0.1 -ibam data/Chr22_024_36_68_0097_eps10.sorted.MD.coord.bam -obam Chr22_024_36_68_0097_eps10.sorted.MD.scores.bam -isrecal 1 -ibed data/chr22.bed -chr chr22 -nthread 1

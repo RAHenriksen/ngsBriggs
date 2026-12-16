@@ -94,7 +94,7 @@ if run lambda_bdamage $BIN -model nb -bdamage $DATA/$PREFIX.bdamage.gz -rlens $D
 fi
 
 # 2. Damage parameters from bam + reference
-if run lambda_bam_ref $BIN -bam $DATA/${PREFIX}_eps10.sorted.MD.bam -ref $DATA/chr22.fa -eps 0.1 -model nb; then
+if run lambda_bam_ref $BIN -bam $DATA/${PREFIX}_eps10.sorted.MD.bam -ref $DATA/chr22.fa.gz -eps 0.1 -model nb; then
     awk '/^== lambda_bam_ref/{f=1;next} /^== /{f=0} f' "$LOG" | grep '^lambda' >"$OUT/lambda_bam_ref.txt"
     check lambda_bam_ref $EXP/lambda_bam_ref.txt "$OUT/lambda_bam_ref.txt"
 fi
