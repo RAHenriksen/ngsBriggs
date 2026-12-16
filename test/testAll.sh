@@ -13,7 +13,7 @@ set -u
 TOL=${TOL:-1e-4}
 NTHREAD=${NTHREAD:-4}
 BIN=../ngsbriggs
-DATA=..
+DATA=../data
 OUT=output
 EXP=expected
 PREFIX=Chr22_024_36_68_0097

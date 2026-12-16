@@ -24,9 +24,9 @@ int helppage(FILE *fp){
     fprintf(fp,"\t-> -bdamage: The mismatch matrix in bdamage format for metagenomic framework.\n");
     fprintf(fp,"\t-> -rlens: The read length distributions for metagenomic framework.\n");
     fprintf(fp,"\t-> Examples.\n");
-    fprintf(fp,"\t-> ./ngsbriggs -model nb -bdamage Chr22_024_36_68_0097.bdamage.gz -rlens Chr22_024_36_68_0097.rlens.gz\n");
-    fprintf(fp,"\t-> ./ngsbriggs -tab mismatch2.txt -len len.txt -model nb\n");
-    fprintf(fp,"\t-> ./ngsbriggs -bam Chr22_024_36_68_0097.sorted.MD.bam -ref chr22.fa -model nb\n");
+    fprintf(fp,"\t-> ./ngsbriggs -model nb -bdamage data/Chr22_024_36_68_0097.bdamage.gz -rlens data/Chr22_024_36_68_0097.rlens.gz\n");
+    fprintf(fp,"\t-> ./ngsbriggs -tab data/mismatch2.txt -len data/len.txt -model nb\n");
+    fprintf(fp,"\t-> ./ngsbriggs -bam data/Chr22_024_36_68_0097.sorted.MD.bam -ref data/chr22.fa -model nb\n");
     exit(1);
   return 0;
 }
