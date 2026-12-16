@@ -1,0 +1,69 @@
+name: build-and-test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: ${{ matrix.os }} (htslib ${{ matrix.htslib }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # htslib from the system package manager
+          - os: ubuntu-latest
+            htslib: system
+          - os: macos-latest        # Apple Silicon
+            htslib: system
+          - os: macos-15-intel      # Intel
+            htslib: system
+          # htslib built from source into ./htslib (the Makefile default)
+          - os: ubuntu-latest
+            htslib: source
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y samtools libeigen3-dev zlib1g-dev libbz2-dev \
+            liblzma-dev libcurl4-openssl-dev libssl-dev
+          if [ "${{ matrix.htslib }}" = system ]; then sudo apt-get install -y libhts-dev; fi
+          echo "FLAGS=-O3 -std=c++14 -I/usr/include/eigen3" >> "$GITHUB_ENV"
+
+      - name: Install dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install htslib samtools eigen
+          P=$(brew --prefix)
+          echo "FLAGS=-O3 -std=c++14 -I$P/include -I$P/include/eigen3 -L$P/lib" >> "$GITHUB_ENV"
+
+      - name: Fetch and build htslib from source
+        if: matrix.htslib == 'source'
+        run: |
+          git clone --depth 1 --branch 1.21 --recurse-submodules https://github.com/samtools/htslib.git htslib
+          make -C htslib -j4 lib-static
+
+      - name: Build
+        run: |
+          if [ "${{ matrix.htslib }}" = system ]; then
+            make -j4 HTSSRC=systemwide FLAGS="$FLAGS"
+          else
+            make -j4 FLAGS="$FLAGS"
+          fi
+          ./ngsbriggs 2>&1 | head -3 || true
+
+      - name: Test
+        run: make test
+
+      - name: Upload test output on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-output-${{ matrix.os }}-${{ matrix.htslib }}
+          path: test/output/
