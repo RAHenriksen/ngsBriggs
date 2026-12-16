@@ -34,7 +34,7 @@ endif
 #if htssrc not defined
 else
 
-$(info HTSSRC not defined; using htslib submodule)
+$(info HTSSRC not defined; using ./htslib (newest htslib develop, fetched by make))
 $(info Use `make HTSSRC=/path/to/htslib` to build ngsBriggs using a local htslib installation)
 $(info Use `make HTSSRC=systemwide` to build ngsBriggs using the systemwide htslib installation)
 
@@ -43,16 +43,54 @@ HTSSRC := $(CURDIR)/htslib
 CPPFLAGS += -I$(HTSSRC)
 LIBHTS := $(HTSSRC)/libhts.a
 LIBS := $(LIBHTS) $(LIBS)
-
-all: .activate_module
+HTSLIB_DEP := .htslib
 
 endif
 
-.PHONY: .activate_module 
+HTSLIB_URL    = https://github.com/samtools/htslib.git
+HTSLIB_BRANCH = develop
 
-.activate_module:
-	git submodule update --init --recursive
+.PHONY: .htslib
+
+#always build against the newest htslib develop commit (full clone, so htslib reports its own version correctly):
+# - no ./htslib: clone it
+# - ./htslib is a git checkout: move it to the newest develop (keep the old one if offline)
+# - ./htslib without .git (release tarball): build it as shipped
+.htslib:
+	@if [ ! -e htslib/Makefile ]; then \
+	  git clone --branch $(HTSLIB_BRANCH) --recurse-submodules $(HTSLIB_URL) htslib || exit 1; \
+	elif [ -e htslib/.git ]; then \
+	  if git -C htslib fetch -q --tags $(HTSLIB_URL) $(HTSLIB_BRANCH); then \
+	    git -C htslib checkout -q FETCH_HEAD && git -C htslib submodule update -q --init --recursive || exit 1; \
+	  else \
+	    echo "Warning: could not fetch htslib $(HTSLIB_BRANCH); building with the existing ./htslib"; \
+	  fi; \
+	fi
 	$(MAKE) -C $(HTSSRC)
+
+
+#Eigen (header only):
+# - make EIGEN=/path/to/eigen   use an existing Eigen (the directory containing Eigen/Core),
+#                               e.g. /usr/include/eigen3 or $(brew --prefix eigen)/include/eigen3
+# - make                        use ./eigen, cloned by make (Eigen $(EIGEN_BRANCH)) if missing
+EIGEN_URL    = https://gitlab.com/libeigen/eigen.git
+EIGEN_BRANCH = 3.4.0
+
+ifdef EIGEN
+$(info EIGEN defined: $(EIGEN))
+else
+$(info EIGEN not defined; using ./eigen (Eigen $(EIGEN_BRANCH), fetched by make))
+EIGEN := $(CURDIR)/eigen
+EIGEN_DEP := .eigen
+endif
+CPPFLAGS += -I"$(EIGEN)"
+
+.PHONY: .eigen
+
+.eigen:
+	@if [ ! -e eigen/Eigen/Core ]; then \
+	  git clone --depth 1 --branch $(EIGEN_BRANCH) $(EIGEN_URL) eigen || exit 1; \
+	fi
 
 
 
@@ -99,6 +137,9 @@ version.h:
 
 -include $(OBJ:.o=.d)
 
+#objects include htslib and Eigen headers, so ./htslib and ./eigen must be in place first (also with make -j)
+$(OBJ): | $(HTSLIB_DEP) $(EIGEN_DEP)
+
 %.o: %.c
 	$(CC) -c  $(CFLAGS) $*.c
 	$(CC) -MM $(CFLAGS) $*.c >$*.d
@@ -108,8 +149,13 @@ version.h:
 	$(CXX) -MM $(CXXFLAGS) $*.cpp >$*.d
 
 
-ngsbriggs: version.h $(OBJ)
-	$(CXX) $(FLAGS) -o ngsbriggs *.o $(LIBS)
+#relink when htslib was rebuilt (e.g. make moved ./htslib to a newer develop commit)
+ifneq "$(LIBHTS)" ""
+$(LIBHTS): | $(HTSLIB_DEP) ;
+endif
+
+ngsbriggs: version.h $(OBJ) $(LIBHTS)
+	$(CXX) $(FLAGS) $(LDFLAGS) -o ngsbriggs *.o $(LIBS)
 
 
 testclean:

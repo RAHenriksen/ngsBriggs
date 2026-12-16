@@ -1,87 +1,92 @@
 name: build-and-test
 
 on:
+  # push: every branch in this repository; pull_request: also pull requests from forks
   push:
   pull_request:
   workflow_dispatch:
 
 jobs:
-  test:
-    name: ${{ matrix.os }} (htslib ${{ matrix.htslib }})
-    runs-on: ${{ matrix.os }}
+  linux:
+    name: linux (${{ matrix.compiler }}, ${{ matrix.htslib }} htslib)
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          # htslib from the system package manager
-          - os: ubuntu-latest
-            htslib: system
-          # htslib built from source into ./htslib (the Makefile default)
-          - os: ubuntu-latest
-            htslib: source
-          # macOS: htslib + samtools built from the samtools release tarball
-          # (Homebrew has no Intel bottles and took ~35 min to compile)
-          - os: macos-latest        # Apple Silicon
-            htslib: source
-          - os: macos-15-intel      # Intel
-            htslib: source
+          # plain make, as users do: make fetches htslib develop and Eigen
+          - { compiler: gcc,   cc: gcc,   cxx: g++,     htslib: fetched }
+          - { compiler: clang, cc: clang, cxx: clang++, htslib: fetched }
+          # systemwide htslib and Eigen from apt
+          - { compiler: gcc,   cc: gcc,   cxx: g++,     htslib: systemwide }
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
 
     steps:
-      - uses: actions/checkout@v4
+    - uses: actions/checkout@v5
 
-      - name: Install dependencies (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y samtools libeigen3-dev zlib1g-dev libbz2-dev \
-            liblzma-dev libcurl4-openssl-dev libssl-dev
-          if [ "${{ matrix.htslib }}" = system ]; then sudo apt-get install -y libhts-dev; fi
-          echo "FLAGS=-O3 -std=c++14 -I/usr/include/eigen3" >> "$GITHUB_ENV"
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends \
+          zlib1g-dev libbz2-dev liblzma-dev libcurl4-openssl-dev libssl-dev samtools
+        if [ "${{ matrix.htslib }}" = systemwide ]; then
+          sudo apt-get install -y --no-install-recommends libhts-dev libeigen3-dev
+        fi
 
-      - name: Install dependencies (macOS)
-        if: runner.os == 'macOS'
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: 1
-          HOMEBREW_NO_INSTALL_CLEANUP: 1
-        run: |
-          # liblzma is not part of macOS; everything else is in the SDK
-          brew list xz >/dev/null 2>&1 || brew install xz
-          P=$(brew --prefix)
-          git clone -q --depth 1 --branch 3.4.0 https://gitlab.com/libeigen/eigen.git "$RUNNER_TEMP/eigen"
-          cd "$RUNNER_TEMP"
-          curl -fsSL https://github.com/samtools/samtools/releases/download/1.21/samtools-1.21.tar.bz2 | tar xj
-          cd samtools-1.21
-          (cd htslib-1.21 && ./configure --without-libdeflate CPPFLAGS="-I$P/include" LDFLAGS="-L$P/lib" && make -j4 lib-static)
-          ./configure --without-curses --with-htslib="$PWD/htslib-1.21" CPPFLAGS="-I$P/include" LDFLAGS="-L$P/lib"
-          make -j4
-          echo "$PWD" >> "$GITHUB_PATH"
-          echo "HTSSRC=$PWD/htslib-1.21" >> "$GITHUB_ENV"
-          echo "FLAGS=-O3 -std=c++14 -I$RUNNER_TEMP/eigen -I$P/include -L$P/lib" >> "$GITHUB_ENV"
+    - name: Compile ngsBriggs
+      run: |
+        if [ "${{ matrix.htslib }}" = systemwide ]; then
+          make -j"$(nproc)" HTSSRC=systemwide EIGEN=/usr/include/eigen3
+        else
+          make -j"$(nproc)"
+        fi
 
-      - name: Fetch and build htslib from source (Linux)
-        if: runner.os == 'Linux' && matrix.htslib == 'source'
-        run: |
-          git clone --depth 1 --branch 1.21 --recurse-submodules https://github.com/samtools/htslib.git htslib
-          make -C htslib -j4 lib-static
+    - name: Smoke test
+      run: ./ngsbriggs 2>&1 | grep "ngsBriggs -bam"
 
-      - name: Build
-        run: |
-          if [ "${{ matrix.htslib }}" = system ]; then
-            make -j4 HTSSRC=systemwide FLAGS="$FLAGS"
-          else
-            make -j4 FLAGS="$FLAGS"   # HTSSRC from env on macOS, ./htslib on Linux
-          fi
-          samtools --version | head -1
-          ./ngsbriggs 2>&1 | head -3 || true
+    - name: Run tests
+      run: make test
 
-      - name: Test
-        run: make test
+    - name: Upload test output
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: test-output-linux-${{ matrix.compiler }}-${{ matrix.htslib }}
+        path: test/output/
+        if-no-files-found: warn
+        retention-days: 30
 
-      - name: Upload test output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-output-${{ matrix.os }}-${{ matrix.htslib }}
-          path: test/output/
-          if-no-files-found: ignore
-          retention-days: 30
+  macos:
+    name: macos
+    runs-on: macos-latest
+
+    steps:
+    - uses: actions/checkout@v5
+
+    - name: Install dependencies
+      env:
+        HOMEBREW_NO_AUTO_UPDATE: 1
+      run: brew install htslib samtools eigen
+
+    - name: Compile ngsBriggs
+      run: |
+        P="$(brew --prefix)"
+        CPPFLAGS="-I$P/include" LDFLAGS="-L$P/lib" \
+          make -j"$(sysctl -n hw.ncpu)" HTSSRC=systemwide EIGEN="$(brew --prefix eigen)/include/eigen3"
+
+    - name: Smoke test
+      run: ./ngsbriggs 2>&1 | grep "ngsBriggs -bam"
+
+    - name: Run tests
+      run: make test
+
+    - name: Upload test output
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: test-output-macos
+        path: test/output/
+        if-no-files-found: warn
+        retention-days: 30
