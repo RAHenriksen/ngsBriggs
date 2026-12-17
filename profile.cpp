@@ -60,7 +60,7 @@ void wrapper(const bam1_t *b,const char * reconstructed_reference,const std::vec
 
 
 //A=0,C=1,G=2,T=3
-char ref_to_char[256] = {
+const char ref_to_char[256] = {
     0,1,2,3,4,4,4,4,4,4,4,4,4,4,4,4,//15
     4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,//31
     4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,//47
@@ -79,7 +79,7 @@ char ref_to_char[256] = {
     4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4//255
 };
 
-char to_index[4][4]={
+const char to_index[4][4]={
   {0,1,2,3},
   {4,5,6,7},
   {8,9,10,11},
@@ -87,14 +87,14 @@ char to_index[4][4]={
 };
 
 //a->t,c->g,g->c,t->a
-char com[5] = {3,2,1,0,4};
+const char com[5] = {3,2,1,0,4};
 
 typedef struct{
     char bp;
     int offset;
 } md_field;
 
-static char DUMMYCHAR='#';
+static const char DUMMY_CHAR='#';
 
 void md_string_to_vector(const uint8_t *md,std::vector<md_field> &to_return){
   const char *md_field_to_parse =(const char*) md+1;
@@ -113,7 +113,7 @@ void md_string_to_vector(const uint8_t *md,std::vector<md_field> &to_return){
 	    //deletions in read (insertion in reference)
 	    if(md_field_to_parse[i] == '^'){
 		if(toadd.offset != 0){
-		    toadd.bp=DUMMYCHAR;
+		    toadd.bp=DUMMY_CHAR;
 		    to_return.push_back(toadd);
 		    toadd.offset=0;
 		    toadd.bp='N';
@@ -192,7 +192,7 @@ void  reconstruct_ref_with_pos_hts(const bam1_t   * b,std::pair< kstring_t *, st
 
 		if(parsed_md[md_vector_index].offset == 0){ //we have reached a mismatch				
 
-		    if(parsed_md[md_vector_index].bp == DUMMYCHAR){ //no char to add, need to backtrack on the CIGAR
+		    if(parsed_md[md_vector_index].bp == DUMMY_CHAR){ //no char to add, need to backtrack on the CIGAR
 			i--;
 		    }else{
 		      kputc(parsed_md[md_vector_index].bp,pp.first);

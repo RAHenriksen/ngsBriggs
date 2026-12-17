@@ -16,7 +16,7 @@
 #define bam_is_read1(b)       (((b)->core.flag&BAM_FREAD1)      != 0)
 #define bam_is_failed(b)      ( bam_is_qcfailed(b) || bam_is_rmdup(b) || bam_is_supp(b) )
 
-extern char to_index[4][4];
+extern const char to_index[4][4];
 
 
 typedef struct{
@@ -28,6 +28,6 @@ typedef struct{
 void wrapper(const bam1_t *b,const char * reconstructed_reference,const std::vector<int> &  reconstructed_reference_pos,const int & min_qual_base, int max_length,float **mm5p,float **mm3p,float incval,char myread[512],char myref[512]);
 std::map<int, bdamage_data> load_bdamage_full(const char* fname,int &printlength);
 void  reconstruct_ref_with_pos_hts(const bam1_t   * b,std::pair< kstring_t *, std::vector<int> > &pp,char *reconstructed_temp);
-extern char ref_to_char[256];
-extern char com[5];
+extern const char ref_to_char[256];
+extern const char com[5];
 void wrapper_with_ref(const bam1_t   * b,const bam_hdr_t  *hdr, char myread[512], char myref[512],faidx_t *seq_ref);
