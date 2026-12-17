@@ -236,26 +236,26 @@ void like_grad_master(const double *xs,double *y,const void *ptr){
             y[j] += ts[i].llh_result_grad[j];
         }
     }
-    //  fprintf(stderr,"[%s] total lik_grad[%d,%d]\n",__FUNCTION__,my_tsk_struct[0].from,my_tsk_struct[nThreads-1].to);
+    //  fprintf(stderr,"[%s] total lik_grad[%d,%d]\n",__FUNCTION__,my_tsk_struct[0].from,my_tsk_struct[nthreads-1].to);
     //cout<<y[0]<<"\t"<<y[1]<<"\t"<<y[2]<<"\t"<<y[3]<<"\n";
 }
 
 void like_hess_master(const double *xs,double **y,tsk_struct my_tsk_struct[]){
     double A[4][4], B[4][4];
     //  fprintf(stderr,"like_master\n");???
-    int nThreads = my_tsk_struct[0].nthreads;
-    for(int i=0;i<nThreads;i++)
+    int nthreads = my_tsk_struct[0].nthreads;
+    for(int i=0;i<nthreads;i++)
         for(int ii=0;ii<4;ii++)
             my_tsk_struct[i].x[ii] = xs[ii];
-    std::vector<pthread_t> thd(nThreads);
-    for(int i=0;i<nThreads;i++){
+    std::vector<pthread_t> thd(nthreads);
+    for(int i=0;i<nthreads;i++){
         //int rc = pthread_create(&thd[i],NULL,tsk_All_loglike_recalibration_slave,(void*) i);
         int rc = pthread_create(&thd[i],NULL,tsk_all_loglike_recalibration_hess_slave,(void*) &my_tsk_struct[i]);
         if(rc)
             fprintf(stderr,"Error creating thread\n");
         
     }
-    for(int i=0;i<nThreads;i++)
+    for(int i=0;i<nthreads;i++)
         pthread_join(thd[i], NULL);
    
     for(int j=0;j<4;j++){
@@ -263,7 +263,7 @@ void like_hess_master(const double *xs,double **y,tsk_struct my_tsk_struct[]){
             A[j][k] = 0;
         }
     }
-    for(int i=0;i<nThreads;i++){
+    for(int i=0;i<nthreads;i++){
       //   fprintf(stderr,"lik_hess[%d,%d]\n",my_tsk_struct[i].from,my_tsk_struct[i].to);
         for (int j=0;j<4;j++){
             for (int k=0;k<4;k++){
@@ -273,7 +273,7 @@ void like_hess_master(const double *xs,double **y,tsk_struct my_tsk_struct[]){
         }
     }
     //cout<<A<<"\n";
-    //   fprintf(stderr,"total lik_hess[%d,%d]\n",my_tsk_struct[0].from,my_tsk_struct[nThreads-1].to);
+    //   fprintf(stderr,"total lik_hess[%d,%d]\n",my_tsk_struct[0].from,my_tsk_struct[nthreads-1].to);
     neg_inv4x4(A,B);
     for (int i=0;i<4;i++){
         for (int j=0;j<4;j++){
