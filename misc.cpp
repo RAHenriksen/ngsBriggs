@@ -422,10 +422,10 @@ void parse_sequencing_data(char *ref_name,char *fname, int mapped_only,int se_on
         
         if (seq_ref != NULL){
             //If reference is provided, calculate the reference based on the reference, the positions, the read and the CIGAR
-            wrapperwithref(b,hdr,myread,myrefe,seq_ref);
+            wrapper_with_ref(b,hdr,myread,myrefe,seq_ref);
         }else{
             //If reference is not provided, calculate the reference based on the MD tag and the read
-            reconstructRefWithPosHTS(b,mypair,reconstructed_ref);
+            reconstruct_ref_with_pos_hts(b,mypair,reconstructed_ref);
             wrapper(b,mypair.first->s,mypair.second,0,0,NULL,NULL,1,myread,myrefe);
         }
         //      for(int i=0;i<b->core.l_qseq;i++){
@@ -445,8 +445,8 @@ void parse_sequencing_data(char *ref_name,char *fname, int mapped_only,int se_on
             
             
             for (int cycle=0;cycle<b->core.l_qseq;cycle++){
-                refe_base = refToChar[(unsigned char)myrefe[cycle]];
-                read_base = refToChar[(unsigned char)myread[cycle]];
+                refe_base = ref_to_char[(unsigned char)myrefe[cycle]];
+                read_base = ref_to_char[(unsigned char)myread[cycle]];
                 //std::cout << max_site << "\n";
                 //if (pos<max_site){
                 //   std::cout<<pos<<" "<<max_site<<"\n";
@@ -464,9 +464,9 @@ void parse_sequencing_data(char *ref_name,char *fname, int mapped_only,int se_on
                         dist3p=cycle;
                     }
                     if(dist5p<ncycle)
-                        mm5p[dist5p][(int)toIndex[(int)refe_base][(int)read_base]] += 1.00;
+                        mm5p[dist5p][(int)to_index[(int)refe_base][(int)read_base]] += 1.00;
                     if(dist3p<ncycle)
-                        mm3p[dist3p][(int)toIndex[(int)refe_base][(int)read_base]] += 1.00;
+                        mm3p[dist3p][(int)to_index[(int)refe_base][(int)read_base]] += 1.00;
                     temp = temp + 1;
                 }
             }

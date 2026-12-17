@@ -11,56 +11,56 @@
 #include <cassert>
 #include "profile.h"
 
-void wrapper(const bam1_t *b,const char * reconstructedReference,const std::vector<int> &  reconstructedReferencePos,const int & minQualBase, int MAXLENGTH,float **mm5p,float **mm3p,float incval,char myread[512],char myref[512]){
-  const char *alphabetHTSLIB = "NACNGNNNTNNNNNNN";
-  char refeBase;
-  char readBase;
-  int  qualBase;
+void wrapper(const bam1_t *b,const char * reconstructed_reference,const std::vector<int> &  reconstructed_reference_pos,const int & min_qual_base, int max_length,float **mm5p,float **mm3p,float incval,char myread[512],char myref[512]){
+  const char *alphabet_htslib = "NACNGNNNTNNNNNNN";
+  char refe_base;
+  char read_base;
+  int  qual_base;
   
     int i;
 
     int j=0;
     for(i=0;i<int(b->core.l_qseq);i++,j++){
  //     fprintf(stderr,"[%s] i:%d\n",__FUNCTION__,i);
-    refeBase=toupper(reconstructedReference[j]);
-    readBase=toupper( alphabetHTSLIB[ bam_seqi(bam_get_seq(b),i) ] ); //b->core.l_qseq[i]);
+    refe_base=toupper(reconstructed_reference[j]);
+    read_base=toupper( alphabet_htslib[ bam_seqi(bam_get_seq(b),i) ] ); //b->core.l_qseq[i]);
 
-    qualBase=int(bam_get_qual(b)[i]);
+    qual_base=int(bam_get_qual(b)[i]);
   
-    if( refeBase == 'S'){ //don't care about soft clipped or indels
+    if( refe_base == 'S'){ //don't care about soft clipped or indels
         j--;
         continue;
     }
     
-    if( refeBase == 'I'){ //don't care about soft clipped or indels
+    if( refe_base == 'I'){ //don't care about soft clipped or indels
       //i--;
       continue;
     }
 
-    if(refeBase == 'D'){//deletion
+    if(refe_base == 'D'){//deletion
         //j++;
         i--;
         continue;
     }
 
-    if(qualBase < minQualBase)
+    if(qual_base < min_qual_base)
         continue;
     
-    if(refeBase == 'M'){//match
-        refeBase =  readBase;
+    if(refe_base == 'M'){//match
+        refe_base =  read_base;
     }
 
-    //    refeBase = refToChar[refeBase];
-    //readBase = refToChar[readBase];
-//    fprintf(stderr,"[%d] en: %c to: %c\n",i,refeBase,readBase);
-    myread[i] = readBase;
-    myref[i] = refeBase;
+    //    refe_base = ref_to_char[refe_base];
+    //read_base = ref_to_char[read_base];
+//    fprintf(stderr,"[%d] en: %c to: %c\n",i,refe_base,read_base);
+    myread[i] = read_base;
+    myref[i] = refe_base;
     }
 }
 
 
 //A=0,C=1,G=2,T=3
-char refToChar[256] = {
+char ref_to_char[256] = {
     0,1,2,3,4,4,4,4,4,4,4,4,4,4,4,4,//15
     4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,//31
     4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,//47
@@ -79,7 +79,7 @@ char refToChar[256] = {
     4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4//255
 };
 
-char toIndex[4][4]={
+char to_index[4][4]={
   {0,1,2,3},
   {4,5,6,7},
   {8,9,10,11},
@@ -92,46 +92,46 @@ char com[5] = {3,2,1,0,4};
 typedef struct{
     char bp;
     int offset;
-} mdField;
+} md_field;
 
 static char DUMMYCHAR='#';
 
-void mdString2Vector2(const uint8_t *md,std::vector<mdField> &toReturn){
-  const char *mdFieldToParse =(const char*) md+1;
-  toReturn.clear();
+void md_string_to_vector(const uint8_t *md,std::vector<md_field> &to_return){
+  const char *md_field_to_parse =(const char*) md+1;
+  to_return.clear();
     int i=0;
     // int addToOffset=0;
-    mdField toadd;
+    md_field toadd;
 
     toadd.offset=0;
     toadd.bp='N';
 
-    while(strlen(mdFieldToParse) != (size_t)i){
-	if(isdigit(mdFieldToParse[i])){
-	    toadd.offset=toadd.offset*10+mdFieldToParse[i]-'0';
+    while(strlen(md_field_to_parse) != (size_t)i){
+	if(isdigit(md_field_to_parse[i])){
+	    toadd.offset=toadd.offset*10+md_field_to_parse[i]-'0';
 	}else{
 	    //deletions in read (insertion in reference)
-	    if(mdFieldToParse[i] == '^'){
+	    if(md_field_to_parse[i] == '^'){
 		if(toadd.offset != 0){
 		    toadd.bp=DUMMYCHAR;
-		    toReturn.push_back(toadd);
+		    to_return.push_back(toadd);
 		    toadd.offset=0;
 		    toadd.bp='N';
 		}
 
 		i++;
-		mdField toadd2;
+		md_field toadd2;
 		toadd2.offset=0;
 		toadd2.bp='^';
-		while(isalpha(mdFieldToParse[i])){
+		while(isalpha(md_field_to_parse[i])){
 		    i++;
 		    toadd2.offset++;
 		}
-		toReturn.push_back(toadd2);
+		to_return.push_back(toadd2);
 		i--;
 	    }else{
-		toadd.bp=mdFieldToParse[i];
-		toReturn.push_back(toadd);
+		toadd.bp=md_field_to_parse[i];
+		to_return.push_back(toadd);
 
 		toadd.offset=0;
 		toadd.bp='N';
@@ -142,12 +142,12 @@ void mdString2Vector2(const uint8_t *md,std::vector<mdField> &toReturn){
     }
 }
 
-void  reconstructRefWithPosHTS(const bam1_t   * b,std::pair< kstring_t *, std::vector<int> > &pp,char *reconstructedTemp){
+void  reconstruct_ref_with_pos_hts(const bam1_t   * b,std::pair< kstring_t *, std::vector<int> > &pp,char *reconstructed_temp){
   
   pp.first->l = 0;
   pp.second.clear();
 
-  std::vector<mdField> parsedMD;
+  std::vector<md_field> parsed_md;
     //skip unmapped
     if( ((b)->core.flag&BAM_FUNMAP) != 0 ){
       fprintf(stderr,"The function reconstructRefWithPosOnReadHTS()  cannot be called for unmapped reads\n");
@@ -168,56 +168,56 @@ void  reconstructRefWithPosHTS(const bam1_t   * b,std::pair< kstring_t *, std::v
     for(int32_t i = 0; i < n_cigar_op; i++){
 	char opchr = bam_cigar_opchr(cigar[i]);
         int32_t oplen = bam_cigar_oplen(cigar[i]);
-	memset(reconstructedTemp+at,opchr,oplen);
+	memset(reconstructed_temp+at,opchr,oplen);
 	at += oplen;
     }
     
     //get a vector representation of the MD field	
-    mdString2Vector2(mdptr,parsedMD);
+    md_string_to_vector(mdptr,parsed_md);
 #if 0
-    for(int i=0;i<parsedMD.size();i++)
-      fprintf(stderr,"\t-> %d) %c %d\n",i,parsedMD[i].bp,parsedMD[i].offset);
+    for(int i=0;i<parsed_md.size();i++)
+      fprintf(stderr,"\t-> %d) %c %d\n",i,parsed_md[i].bp,parsed_md[i].offset);
 #endif
         
-    //int initialPositionControl=al->Position;
-    int initialPositionControl=b->core.pos;
+    //int initial_position_control=al->Position;
+    int initial_position_control=b->core.pos;
 
     //combine the CIGAR and MD into one single string
-    int mdVectorIndex=0;
+    int md_vector_index=0;
 
-    for(unsigned int i=0;i<strlen(reconstructedTemp);i++){
-	if(reconstructedTemp[i] == 'M' ) { //only look at matches and indels	    
+    for(unsigned int i=0;i<strlen(reconstructed_temp);i++){
+	if(reconstructed_temp[i] == 'M' ) { //only look at matches and indels	    
 		
-	  if(mdVectorIndex < (int)parsedMD.size() ){ //still have mismatches
+	  if(md_vector_index < (int)parsed_md.size() ){ //still have mismatches
 
-		if(parsedMD[mdVectorIndex].offset == 0){ //we have reached a mismatch				
+		if(parsed_md[md_vector_index].offset == 0){ //we have reached a mismatch				
 
-		    if(parsedMD[mdVectorIndex].bp == DUMMYCHAR){ //no char to add, need to backtrack on the CIGAR
+		    if(parsed_md[md_vector_index].bp == DUMMYCHAR){ //no char to add, need to backtrack on the CIGAR
 			i--;
 		    }else{
-		      kputc(parsedMD[mdVectorIndex].bp,pp.first);
-		      pp.second.push_back(initialPositionControl++);
+		      kputc(parsed_md[md_vector_index].bp,pp.first);
+		      pp.second.push_back(initial_position_control++);
 		    }
-		    mdVectorIndex++;
+		    md_vector_index++;
 		}else{ //wait until we reach a mismatch
-		  kputc(reconstructedTemp[i],pp.first);
-		  parsedMD[mdVectorIndex].offset--;
-		  pp.second.push_back(initialPositionControl++);
+		  kputc(reconstructed_temp[i],pp.first);
+		  parsed_md[md_vector_index].offset--;
+		  pp.second.push_back(initial_position_control++);
 		}
 
-		while( (mdVectorIndex<(int)parsedMD.size()) && (parsedMD[mdVectorIndex].bp == '^' ) ){ 
-		    initialPositionControl+=parsedMD[mdVectorIndex].offset;
-		    mdVectorIndex++;
+		while( (md_vector_index<(int)parsed_md.size()) && (parsed_md[md_vector_index].bp == '^' ) ){ 
+		    initial_position_control+=parsed_md[md_vector_index].offset;
+		    md_vector_index++;
 		}
 		    
 	    }else{
-	      kputc(reconstructedTemp[i],pp.first);
-	      pp.second.push_back(initialPositionControl++);
+	      kputc(reconstructed_temp[i],pp.first);
+	      pp.second.push_back(initial_position_control++);
 	    }
 	}else{
-	    if(reconstructedTemp[i] == 'S' || reconstructedTemp[i] == 'I'){ //soft clipped bases and indels
-	      kputc(reconstructedTemp[i],pp.first);
-	      pp.second.push_back(initialPositionControl);
+	    if(reconstructed_temp[i] == 'S' || reconstructed_temp[i] == 'I'){ //soft clipped bases and indels
+	      kputc(reconstructed_temp[i],pp.first);
+	      pp.second.push_back(initial_position_control);
 	    }
 	}
     }
@@ -234,7 +234,7 @@ void  reconstructRefWithPosHTS(const bam1_t   * b,std::pair< kstring_t *, std::v
 }
 
 
-std::map<int, mydataD> load_bdamage_full(const char* fname,int &printlength){
+std::map<int, bdamage_data> load_bdamage_full(const char* fname,int &printlength){
   //  fprintf(stderr,"./metadamage print file.bdamage.gz [-names file.gz -bam file.bam]\n");
   const char *infile = fname;
   //  fprintf(stderr,"infile: %s howmany: %d \n",infile,howmany);
@@ -246,7 +246,7 @@ std::map<int, mydataD> load_bdamage_full(const char* fname,int &printlength){
     exit(0);
   }
 
-  std::map<int,mydataD> retmap;
+  std::map<int,bdamage_data> retmap;
   printlength =0;
   assert(sizeof(int)==bgzf_read(bgfp,&printlength,sizeof(int)));
 
@@ -257,23 +257,23 @@ std::map<int, mydataD> load_bdamage_full(const char* fname,int &printlength){
     if(nread==0)
       break;
     assert(nread==2*sizeof(int));
-    mydataD md;
+    bdamage_data md;
     
-    md.fwD = new double[16*printlength];
-    md.bwD = new double[16*printlength];
+    md.fw_d = new double[16*printlength];
+    md.bw_d = new double[16*printlength];
     md.nreads = ref_nreads[1];
 
     float tmp[16];
     for(int i=0;i<printlength;i++){
       assert(16*sizeof(float)==bgzf_read(bgfp,tmp,sizeof(float)*16));
       for(int ii=0;ii<16;ii++)
-	md.fwD[i*16+ii] = tmp[ii];
+	md.fw_d[i*16+ii] = tmp[ii];
     }
   
     for(int i=0;i<printlength;i++){
       assert(16*sizeof(float)==bgzf_read(bgfp,tmp,sizeof(float)*16));
       for(int ii=0;ii<16;ii++)
-	md.bwD[i*16+ii] = tmp[ii];
+	md.bw_d[i*16+ii] = tmp[ii];
     }
     retmap[ref_nreads[0]] = md;
   }
@@ -289,10 +289,10 @@ std::map<int, mydataD> load_bdamage_full(const char* fname,int &printlength){
 }
 
 
-void wrapperwithref(const bam1_t   * b,const bam_hdr_t  *hdr, char myread[512], char myref[512],faidx_t *seq_ref){
-    const char *alphabetHTSLIB = "NACNGNNNTNNNNNNN";
-    char reconstructedTemp[512];
-    memset(reconstructedTemp,0,512);
+void wrapper_with_ref(const bam1_t   * b,const bam_hdr_t  *hdr, char myread[512], char myref[512],faidx_t *seq_ref){
+    const char *alphabet_htslib = "NACNGNNNTNNNNNNN";
+    char reconstructed_temp[512];
+    memset(reconstructed_temp,0,512);
     
     //skip unmapped
     if( ((b)->core.flag&BAM_FUNMAP) != 0 ){
@@ -309,23 +309,23 @@ void wrapperwithref(const bam1_t   * b,const bam_hdr_t  *hdr, char myread[512], 
         char opchr = bam_cigar_opchr(cigar[i]);
         int32_t oplen = bam_cigar_oplen(cigar[i]);
         //std::cout<<opchr<<" "<< oplen <<"\n";
-        memset(reconstructedTemp+at,opchr,oplen);
+        memset(reconstructed_temp+at,opchr,oplen);
         at += oplen;
     }
     //std::cout<<"\n";
-    int initialPositionControl=b->core.pos;
+    int initial_position_control=b->core.pos;
     
     for (int k=0;k<b->core.l_qseq;k++){
-        myread[k] = toupper(alphabetHTSLIB[ bam_seqi(bam_get_seq(b),k) ]);
+        myread[k] = toupper(alphabet_htslib[ bam_seqi(bam_get_seq(b),k) ]);
     }
     
     //combine the CIGAR and REF to reconstruct both Read and REF
     unsigned int i = 0;
     unsigned int j = 0;
-    int start = initialPositionControl;
+    int start = initial_position_control;
     int end = start-1;
-    while (i<strlen(reconstructedTemp)){
-        while (reconstructedTemp[i] == 'M' ){
+    while (i<strlen(reconstructed_temp)){
+        while (reconstructed_temp[i] == 'M' ){
             i++;
             end++;
         }
@@ -339,14 +339,14 @@ void wrapperwithref(const bam1_t   * b,const bam_hdr_t  *hdr, char myread[512], 
         //        i++;
         start = end+1;
         end = start-1;
-        while (reconstructedTemp[i] == 'D' ){
+        while (reconstructed_temp[i] == 'D' ){
             i++;
             end++;
         }
         //        i++;
         start = end+1;
         end = start-1;
-        while(reconstructedTemp[i] == 'S' || reconstructedTemp[i] == 'I'){
+        while(reconstructed_temp[i] == 'S' || reconstructed_temp[i] == 'I'){
             i=i+1;
             //            Ns have already been added.
             //            myref[j] = 'N';

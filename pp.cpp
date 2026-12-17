@@ -968,9 +968,9 @@ bam_hdr_t* calc_pp_pmd_prob(char *ref_name,char *ifname, char* ofname, int mappe
       memset(myrefe,'N',512);
       
       if (seq_ref != NULL){
-	wrapperwithref(b,hdr,myread,myrefe,seq_ref);
+	wrapper_with_ref(b,hdr,myread,myrefe,seq_ref);
       }else{
-	reconstructRefWithPosHTS(b,mypair,reconstructed_ref);
+	reconstruct_ref_with_pos_hts(b,mypair,reconstructed_ref);
 	wrapper(b,mypair.first->s,mypair.second,0,0,NULL,NULL,1,myread,myrefe);
       }
       
@@ -984,8 +984,8 @@ bam_hdr_t* calc_pp_pmd_prob(char *ref_name,char *ifname, char* ofname, int mappe
 	}
 
 	for (int cycle=0;cycle<b->core.l_qseq;cycle++){
-	  refe_base = refToChar[(unsigned char)myrefe[cycle]];
-	  read_base = refToChar[(unsigned char)myread[cycle]];
+	  refe_base = ref_to_char[(unsigned char)myrefe[cycle]];
+	  read_base = ref_to_char[(unsigned char)myread[cycle]];
 	  int dist5p=cycle;
 	  //cout<<"flag "<<b->core.flag<<"\n";
 	  if( bam_is_rev(b) ){

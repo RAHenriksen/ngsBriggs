@@ -37,9 +37,9 @@ double **read_all_reads(samFile *in,sam_hdr_t *hdr,faidx_t *seq_ref,int len_limi
 	yourqual[cycle] = 254;
       
       if (seq_ref != NULL){
-	wrapperwithref(b,hdr,myread,myrefe,seq_ref);
+	wrapper_with_ref(b,hdr,myread,myrefe,seq_ref);
       }else{
-	reconstructRefWithPosHTS(b,mypair,reconstructed_ref);
+	reconstruct_ref_with_pos_hts(b,mypair,reconstructed_ref);
 	wrapper(b,mypair.first->s,mypair.second,0,0,NULL,NULL,1,myread,myrefe);
       }
       
@@ -49,8 +49,8 @@ double **read_all_reads(samFile *in,sam_hdr_t *hdr,faidx_t *seq_ref,int len_limi
       }
       
       for (int cycle=0;cycle<b->core.l_qseq;cycle++){
-	refe_base = refToChar[(unsigned char)myrefe[cycle]];
-	read_base = refToChar[(unsigned char)myread[cycle]];
+	refe_base = ref_to_char[(unsigned char)myrefe[cycle]];
+	read_base = ref_to_char[(unsigned char)myread[cycle]];
 	if(0&&cycle<8){
 	  fprintf(stderr,"raw %c %c raw2 %c %c int %d %d\n",myrefe[cycle],myread[cycle],refe_base,read_base ,(int)refe_base,(int)read_base );
 	}

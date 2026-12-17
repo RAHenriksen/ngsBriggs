@@ -24,17 +24,17 @@
 #define NUM_COLUMNS 16  // Define the number of columns to parse
 #define STR_LENS 1024    // Define the maximum length of a line in the file
 
-void parse_bdamage_data(mydataD &md,double **dat,int howmany) {
+void parse_bdamage_data(bdamage_data &md,double **dat,int howmany) {
     
     for (int i = 0; i < 15; i++) {
         // Populate dat with counts for forward direction
         for (int j = 0; j < 16; j++) {
-            dat[i][j] = md.fwD[i *  16 + j]; // Assuming dat contains counts for each nucleotide
+            dat[i][j] = md.fw_d[i *  16 + j]; // Assuming dat contains counts for each nucleotide
         }
 
         // Populate dat with counts for backward direction
         for (int j = 0; j < 16; j++) {
-            dat[i+15][j] = md.bwD[i * 16 + j]; // Assuming dat contains counts for each nucleotide
+            dat[i+15][j] = md.bw_d[i * 16 + j]; // Assuming dat contains counts for each nucleotide
         }
     }
 }

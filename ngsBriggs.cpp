@@ -179,10 +179,10 @@ int main(int argc, char **argv){
     }
     else if(inference_type == 3){
         std::cout << " bdamage file "<< bdamage << " rlens " << rlens << std::endl;
-        std::map<int, mydataD> retmap = load_bdamage_full(bdamage,MAXLENGTH);
+        std::map<int, bdamage_data> retmap = load_bdamage_full(bdamage,MAXLENGTH);
         fprintf(stderr, "\t-> loading bdamage file in %lu mismatch matrices read for %d base pairs\n", retmap.size(), MAXLENGTH);
-        for (std::map<int, mydataD>::iterator it = retmap.begin(); it != retmap.end(); it++) {
-            mydataD md = it->second;
+        for (std::map<int, bdamage_data>::iterator it = retmap.begin(); it != retmap.end(); it++) {
+            bdamage_data md = it->second;
             if (it->second.nreads == 0){
                 continue;
             }

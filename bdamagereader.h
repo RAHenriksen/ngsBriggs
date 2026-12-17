@@ -19,6 +19,6 @@ void remove_counts(int*& rlen, double*& count, int& rlen_length, int& count_leng
 
 void frag_array_reader_rlen(int len_limit, int &no_val,int*& rlen, double*& count,const char* filename);
 
-void parse_bdamage_data(mydataD &md,double **dat,int howmany);
+void parse_bdamage_data(bdamage_data &md,double **dat,int howmany);
 
 #endif
