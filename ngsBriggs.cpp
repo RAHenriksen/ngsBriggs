@@ -19,6 +19,7 @@
 #include "pp.h"
 #include "ngsBriggs_cli.h"
 #include "bdamagereader.h"
+#include "version.h"
 
 // defining our main ngsBriggs function
 int main(int argc, char **argv){
@@ -51,6 +52,11 @@ int main(int argc, char **argv){
      helppage(stderr);
      return 0;
    }
+   if(argc==2&&(strcasecmp(argv[1],"--version")==0||strcasecmp(argv[1],"-v")==0)){
+     fprintf(stderr,"\t-> ngsbriggs version %s: %s (htslib: %s) build(%s %s)\n",NGSBRIGGS_RELEASE,NGSBRIGGS_VERSION,hts_version(),__DATE__,__TIME__);
+     return 0;
+   }
+   fprintf(stderr,"\t-> ngsbriggs version %s: %s (htslib: %s) build(%s %s)\n",NGSBRIGGS_RELEASE,NGSBRIGGS_VERSION,hts_version(),__DATE__,__TIME__);
 
    kstring_t str_cli; str_cli.s=NULL;str_cli.l=str_cli.m=0;
    ksprintf(&str_cli,"./ngsBriggs");;

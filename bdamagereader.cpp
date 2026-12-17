@@ -148,7 +148,7 @@ int main(){
     double* rlen_count = new double[4096];
     int no_values = 0;
     int len_limit = 150;
-    FragArrayReaderRlen(rlen_length,rlen_count,no_values,"Chr22_024_36_68_0097.rlens.gz",len_limit);
+    FragArrayReaderRlen(rlen_length,rlen_count,no_values,"data/Chr22_024_36_68_0097.rlens.gz",len_limit);
 
     /*
     for (int i = 0; i < no_values; i++) {
@@ -163,7 +163,7 @@ int main(){
     int len_min;
 
     // Load data using load_bdamage_full
-    std::map<int, mydataDtmp> retmap = load_bdamage("Chr22_024_36_68_0097.bdamage.gz",howmany);
+    std::map<int, mydataDtmp> retmap = load_bdamage("data/Chr22_024_36_68_0097.bdamage.gz",howmany);
     
     fprintf(stderr, "\t-> %lu mismatch matrices read for %d base pairs\n", retmap.size(), howmany);
 

@@ -2,8 +2,8 @@
 #include <cstdlib>
 #include <cstdio>
 #include <cassert>
-#include <Eigen/Core>
-#include <Eigen/Eigenvalues> //sort and merge
+
+#include <pthread.h>
 
 #include "misc.h"
 #include "recalibration.h"
@@ -241,7 +241,7 @@ void like_grad_master(const double *xs,double *y,const void *ptr){
 }
 
 void like_hess_master(const double *xs,double **y,tsk_struct my_tsk_struct[]){
-    Eigen::Matrix4d A, B;
+    double A[4][4], B[4][4];
     //  fprintf(stderr,"like_master\n");???
     int nThreads = my_tsk_struct[0].nthreads;
     for(int i=0;i<nThreads;i++)
@@ -260,24 +260,24 @@ void like_hess_master(const double *xs,double **y,tsk_struct my_tsk_struct[]){
    
     for(int j=0;j<4;j++){
         for (int k=0;k<4;k++){
-            A(j,k) = 0;
+            A[j][k] = 0;
         }
     }
     for(int i=0;i<nThreads;i++){
       //   fprintf(stderr,"lik_hess[%d,%d]\n",my_tsk_struct[i].from,my_tsk_struct[i].to);
         for (int j=0;j<4;j++){
             for (int k=0;k<4;k++){
-                A(j,k) += my_tsk_struct[i].llh_result_hess[j][k];
+                A[j][k] += my_tsk_struct[i].llh_result_hess[j][k];
             }
             //y[j] += my_tsk_struct[i].llh_result_grad[j];
         }
     }
     //cout<<A<<"\n";
     //   fprintf(stderr,"total lik_hess[%d,%d]\n",my_tsk_struct[0].from,my_tsk_struct[nThreads-1].to);
-    B = -A.inverse();
+    neg_inv4x4(A,B);
     for (int i=0;i<4;i++){
         for (int j=0;j<4;j++){
-            y[i][j] = B(i,j);
+            y[i][j] = B[i][j];
         }
     }
 }

@@ -1,0 +1,96 @@
+name: build-and-test
+
+on:
+  # push: every branch in this repository; pull_request: also pull requests from forks
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    name: linux (${{ matrix.compiler }}, ${{ matrix.htslib }} htslib)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # plain make, as users do: make fetches htslib develop
+          - { compiler: gcc,   cc: gcc,   cxx: g++,     htslib: fetched }
+          - { compiler: clang, cc: clang, cxx: clang++, htslib: fetched }
+          # systemwide htslib from apt
+          - { compiler: gcc,   cc: gcc,   cxx: g++,     htslib: systemwide }
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+
+    steps:
+    - uses: actions/checkout@v5
+
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends \
+          zlib1g-dev libbz2-dev liblzma-dev libcurl4-openssl-dev libssl-dev samtools
+        if [ "${{ matrix.htslib }}" = systemwide ]; then
+          sudo apt-get install -y --no-install-recommends libhts-dev
+        fi
+
+    - name: Compile ngsBriggs
+      run: |
+        if [ "${{ matrix.htslib }}" = systemwide ]; then
+          make -j"$(nproc)" HTSSRC=systemwide
+        else
+          make -j"$(nproc)"
+        fi
+
+    - name: Smoke test
+      run: |
+        ./ngsbriggs --version
+        ./ngsbriggs 2>&1 | grep "ngsbriggs -bam"
+
+    - name: Run tests
+      run: make test
+
+    - name: Upload test output
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: test-output-linux-${{ matrix.compiler }}-${{ matrix.htslib }}
+        path: test/output/
+        if-no-files-found: warn
+        retention-days: 30
+
+  macos:
+    name: macos
+    runs-on: macos-latest
+
+    steps:
+    - uses: actions/checkout@v5
+
+    - name: Install dependencies
+      env:
+        HOMEBREW_NO_AUTO_UPDATE: 1
+      run: brew install htslib samtools
+
+    - name: Compile ngsBriggs
+      run: |
+        P="$(brew --prefix)"
+        CPPFLAGS="-I$P/include" LDFLAGS="-L$P/lib" \
+          make -j"$(sysctl -n hw.ncpu)" HTSSRC=systemwide
+
+    - name: Smoke test
+      run: |
+        ./ngsbriggs --version
+        ./ngsbriggs 2>&1 | grep "ngsbriggs -bam"
+
+    - name: Run tests
+      run: make test
+
+    - name: Upload test output
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: test-output-macos
+        path: test/output/
+        if-no-files-found: warn
+        retention-days: 30

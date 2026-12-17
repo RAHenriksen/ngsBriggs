@@ -34,7 +34,7 @@ endif
 #if htssrc not defined
 else
 
-$(info HTSSRC not defined; using htslib submodule)
+$(info HTSSRC not defined; using ./htslib (newest htslib develop, fetched by make))
 $(info Use `make HTSSRC=/path/to/htslib` to build ngsBriggs using a local htslib installation)
 $(info Use `make HTSSRC=systemwide` to build ngsBriggs using the systemwide htslib installation)
 
@@ -43,16 +43,32 @@ HTSSRC := $(CURDIR)/htslib
 CPPFLAGS += -I$(HTSSRC)
 LIBHTS := $(HTSSRC)/libhts.a
 LIBS := $(LIBHTS) $(LIBS)
-
-all: .activate_module
+HTSLIB_DEP := .htslib
 
 endif
 
-.PHONY: .activate_module 
+HTSLIB_URL    = https://github.com/samtools/htslib.git
+HTSLIB_BRANCH = develop
 
-.activate_module:
-	git submodule update --init --recursive
+.PHONY: .htslib
+
+#always build against the newest htslib develop commit (full clone, so htslib reports its own version correctly):
+# - no ./htslib: clone it
+# - ./htslib is a git checkout: move it to the newest develop (keep the old one if offline)
+# - ./htslib without .git (release tarball): build it as shipped
+.htslib:
+	@if [ ! -e htslib/Makefile ]; then \
+	  git clone --branch $(HTSLIB_BRANCH) --recurse-submodules $(HTSLIB_URL) htslib || exit 1; \
+	elif [ -e htslib/.git ]; then \
+	  if git -C htslib fetch -q --tags $(HTSLIB_URL) $(HTSLIB_BRANCH); then \
+	    git -C htslib checkout -q FETCH_HEAD && git -C htslib submodule update -q --init --recursive || exit 1; \
+	  else \
+	    echo "Warning: could not fetch htslib $(HTSLIB_BRANCH); building with the existing ./htslib"; \
+	  fi; \
+	fi
 	$(MAKE) -C $(HTSSRC)
+
+
 
 
 
@@ -85,19 +101,34 @@ PROGRAMS = ngsbriggs
 
 all: $(PROGRAMS) misc
 
-PACKAGE_VERSION  = 0.01
-
+#version, first one found of:
+# 1) git checkout: git describe, e.g. v0.0.1 on a tag, v0.0.1-3-gabc1234(-dirty) after it
+# 2) source tarball: the VERSION file, which git archive fills in (see .gitattributes)
+# 3) unknown
+#the release is the tag part of the version, e.g. v0.0.1
 ifneq "$(wildcard .git)" ""
-PACKAGE_VERSION := $(shell git describe --always --dirty)
-version.h: $(if $(wildcard version.h),$(if $(findstring "$(PACKAGE_VERSION)",$(shell cat version.h)),,force))
+PACKAGE_VERSION := $(shell git describe --tags --match 'v[0-9]*' --always --dirty 2>/dev/null)
 endif
+ifeq "$(PACKAGE_VERSION)" ""
+PACKAGE_VERSION := $(shell sed -n 's/^\(v[0-9][^ ]*\).*/\1/p' VERSION 2>/dev/null)
+endif
+ifeq "$(PACKAGE_VERSION)" ""
+PACKAGE_VERSION := unknown
+endif
+PACKAGE_RELEASE := $(shell echo '$(PACKAGE_VERSION)' | sed -E 's/(-[0-9]+-g[0-9a-f]+)?(-dirty)?$$//')
+
+version.h: $(if $(wildcard version.h),$(if $(findstring "$(PACKAGE_VERSION)",$(shell cat version.h)),,force))
 
 version.h:
-	echo '#define NGSBRIGS_VERSION "$(PACKAGE_VERSION)"' > $@
+	echo '#define NGSBRIGGS_RELEASE "$(PACKAGE_RELEASE)"' > $@
+	echo '#define NGSBRIGGS_VERSION "$(PACKAGE_VERSION)"' >> $@
 
 .PHONY: all clean install install-all install-misc misc test
 
 -include $(OBJ:.o=.d)
+
+#objects include htslib headers, so ./htslib must be in place first (also with make -j)
+$(OBJ): | $(HTSLIB_DEP) version.h
 
 %.o: %.c
 	$(CC) -c  $(CFLAGS) $*.c
@@ -108,14 +139,17 @@ version.h:
 	$(CXX) -MM $(CXXFLAGS) $*.cpp >$*.d
 
 
-ngsbriggs: version.h $(OBJ)
-	$(CXX) $(FLAGS) -o ngsbriggs *.o $(LIBS)
+#relink when htslib was rebuilt (e.g. make moved ./htslib to a newer develop commit)
+ifneq "$(LIBHTS)" ""
+$(LIBHTS): | $(HTSLIB_DEP) ;
+endif
+
+ngsbriggs: version.h $(OBJ) $(LIBHTS)
+	$(CXX) $(FLAGS) $(LDFLAGS) -o ngsbriggs *.o $(LIBS)
 
 
 testclean:
-	rm -f test/acc2taxid.map.gzf570b1db7c.dedup.filtered.rname.bam.bin
-	rm -f test/data/f570b1db7c.dedup.filtered.rname.bam
-	rm -rf test/output test/logfile version.h 
+	rm -rf test/output
 
 clean: testclean
 	rm  -f *.o *.d $(PROGRAMS) version.h *~

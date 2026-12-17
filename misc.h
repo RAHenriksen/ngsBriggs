@@ -31,4 +31,7 @@ int bamreader(char *fname, faidx_t * seq_ref, int len_limit, int &len_min,int *F
 void CaldeamRate_b(double lambda, double delta, double delta_s, double nu, int len_limit,double **deamRateCT,double **deamRateGA,int ncycle);
 void CaldeamRate_nb(double lambda, double delta, double delta_s, double nu, int len_limit,double **deamRateCT,double **deamRateGA,int ncycle);
 void parse_sequencingdata1(char *refName,char *fname,int mapped_only,int se_only,int mapq, faidx_t *seq_ref,int len_limit, int & len_min,int *Frag_len, double *Frag_freq,int &number,double** mm5p, double **mm3p,int ncycle);
+
+//B = -inverse(A) for a 4x4 matrix (covariance from the Hessian of the log likelihood)
+void neg_inv4x4(const double A[4][4], double B[4][4]);
 #endif

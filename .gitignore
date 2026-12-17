@@ -1,0 +1,11 @@
+# build artifacts
+*.o
+*.d
+ngsbriggs
+version.h
+
+# dependencies fetched for the build
+htslib/
+
+# test output
+test/output/

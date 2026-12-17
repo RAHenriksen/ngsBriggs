@@ -3,9 +3,11 @@
 #include <cstdlib>
 
 #include "ngsBriggs_cli.h"
+#include "version.h"
 
 int helppage(FILE *fp){
-    fprintf(fp,"\t-> ./ngsBriggs -bam -tab -ref -len -ibam -iref -obam -otab -oinf -olen -model -eps -isrecal -olik -nthreads\n");
+    fprintf(fp,"ngsBriggs version %s: %s\n\n",NGSBRIGGS_RELEASE,NGSBRIGGS_VERSION);
+    fprintf(fp,"\t-> ./ngsbriggs -bam -tab -ref -len -bdamage -rlens -ibam -iref -obam -otab -oinf -olen -model -eps -isrecal -nthread\n");
     fprintf(fp,"\t-> -bam: The bam file for inference;\n");
     fprintf(fp,"\t-> -tab: The table file for inference;\n");
     fprintf(fp,"\t-> -ref: The reference file for inference;\n");
@@ -19,14 +21,14 @@ int helppage(FILE *fp){
     fprintf(fp,"\t-> -model: Specifying the model, either b (the biotin model) or nb (the non-biotin model);\n");
     fprintf(fp,"\t-> -eps: The overall modern contamination rate, the value should be within the interval [0,1);\n");
     fprintf(fp,"\t-> -isrecal: Choose 1 if recalibration based on length is needed, otherwise 0 (default);\n");
-    fprintf(fp,"\t-> -olik: The output nucleotide likelihood file;\n");
-    fprintf(fp,"\t-> -nthreads: Choose the number of threads to speed up the recalibration process.\n");
+    fprintf(fp,"\t-> -nthread: Choose the number of threads to speed up the recalibration process.\n");
     fprintf(fp,"\t-> -bdamage: The mismatch matrix in bdamage format for metagenomic framework.\n");
     fprintf(fp,"\t-> -rlens: The read length distributions for metagenomic framework.\n");
+    fprintf(fp,"\t-> -v|--version: Print ngsBriggs version, git commit and htslib version.\n");
     fprintf(fp,"\t-> Examples.\n");
-    fprintf(fp,"\t-> ./ngsbriggs -model nb -bdamage Chr22_024_36_68_0097.bdamage.gz -rlens Chr22_024_36_68_0097.rlens.gz\n");
-    fprintf(fp,"\t-> ./ngsbriggs -tab mismatch2.txt -len len.txt -model nb\n");
-    fprintf(fp,"\t-> ./ngsbriggs -bam Chr22_024_36_68_0097.sorted.MD.bam -ref chr22.fa -model nb\n");
+    fprintf(fp,"\t-> ./ngsbriggs -model nb -bdamage data/Chr22_024_36_68_0097.bdamage.gz -rlens data/Chr22_024_36_68_0097.rlens.gz\n");
+    fprintf(fp,"\t-> ./ngsbriggs -tab data/mismatch2.txt -len data/len.txt -model nb\n");
+    fprintf(fp,"\t-> ./ngsbriggs -bam data/Chr22_024_36_68_0097.sorted.MD.bam -ref data/chr22.fa.gz -model nb\n");
     exit(1);
   return 0;
 }
