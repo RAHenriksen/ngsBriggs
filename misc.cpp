@@ -20,32 +20,32 @@
 #define PI M_PI
 
 
-double NormalCDF(double x) // Phi(-∞, x) aka N(x)
+double normal_cdf(double x) // Phi(-∞, x) aka N(x)
 {
     return erfc(-x / sqrt(2))/2;
 }
 
-double NormalPDF(double x)
+double normal_pdf(double x)
 {
     return 1/sqrt(2*PI)*exp(-pow(x,2)/2);
 }
 
-double NormalPDF_grad(double x){
+double normal_pdf_grad(double x){
     return 1/sqrt(2*PI)*exp(-pow(x,2)/2)*(-x);
 }
 
-double NormalINC(double y, double x, double x_max, double x_min)
+double normal_inc(double y, double x, double x_max, double x_min)
 {
     if (y>=x){
-        return (NormalCDF(y)-NormalCDF(x))/(NormalCDF(x_max)-NormalCDF(x_min));
+        return (normal_cdf(y)-normal_cdf(x))/(normal_cdf(x_max)-normal_cdf(x_min));
     }else{
         return -1;
     }
 }
 
-double NormalINC_grad_mu(double y, double x, double x_max, double x_min, double mu, double sigma){
+double normal_inc_grad_mu(double y, double x, double x_max, double x_min, double mu, double sigma){
     if (y>=x){
-        return ((NormalPDF(y)*(-1/sigma)-NormalPDF(x)*(-1/sigma))*(NormalCDF(x_max)-NormalCDF(x_min))-(NormalPDF(x_max)*(-1/sigma)-NormalPDF(x_min)*(-1/sigma))*(NormalCDF(y)-NormalCDF(x)))/pow(NormalCDF(x_max)-NormalCDF(x_min),2);
+        return ((normal_pdf(y)*(-1/sigma)-normal_pdf(x)*(-1/sigma))*(normal_cdf(x_max)-normal_cdf(x_min))-(normal_pdf(x_max)*(-1/sigma)-normal_pdf(x_min)*(-1/sigma))*(normal_cdf(y)-normal_cdf(x)))/pow(normal_cdf(x_max)-normal_cdf(x_min),2);
     }
     else{
         return -1;
@@ -53,41 +53,41 @@ double NormalINC_grad_mu(double y, double x, double x_max, double x_min, double 
 }
 
 
-double NormalINC_grad_si(double y, double x, double x_max, double x_min,double mu, double sigma){
+double normal_inc_grad_si(double y, double x, double x_max, double x_min,double mu, double sigma){
     if (y>=x){
-        return ((NormalPDF(y)*(-y/sigma)-NormalPDF(x)*(-x/sigma))*(NormalCDF(x_max)-NormalCDF(x_min))-(NormalPDF(x_max)*(-x_max/sigma)-NormalPDF(x_min)*(-x_min/sigma))*(NormalCDF(y)-NormalCDF(x)))/pow(NormalCDF(x_max)-NormalCDF(x_min),2);
+        return ((normal_pdf(y)*(-y/sigma)-normal_pdf(x)*(-x/sigma))*(normal_cdf(x_max)-normal_cdf(x_min))-(normal_pdf(x_max)*(-x_max/sigma)-normal_pdf(x_min)*(-x_min/sigma))*(normal_cdf(y)-normal_cdf(x)))/pow(normal_cdf(x_max)-normal_cdf(x_min),2);
     }else{
         return -1;
     }
 }
 
-double NormalINC_hess_mu2(double y, double x, double x_max, double x_min,double mu, double sigma){
+double normal_inc_hess_mu2(double y, double x, double x_max, double x_min,double mu, double sigma){
     if (y>=x){
-        double D3 = 1/pow(sigma,2)*(NormalPDF_grad(y)-NormalPDF_grad(x))/(NormalCDF(x_max)-NormalCDF(x_min));
-        double D2 = (-2/pow(sigma,2)*(NormalPDF(y)-NormalPDF(x))*(NormalPDF(x_max)-NormalPDF(x_min))-1/pow(sigma,2)*(NormalCDF(y)-NormalCDF(x))*(NormalPDF_grad(x_max)-NormalPDF_grad(x_min)))/pow(NormalCDF(x_max)-NormalCDF(x_min),2);
-        double D1 = 2/pow(sigma,2)*(NormalCDF(y)-NormalCDF(x))*pow(NormalPDF(x_max)-NormalPDF(x_min),2)/pow(NormalCDF(x_max)-NormalCDF(x_min),3);
+        double D3 = 1/pow(sigma,2)*(normal_pdf_grad(y)-normal_pdf_grad(x))/(normal_cdf(x_max)-normal_cdf(x_min));
+        double D2 = (-2/pow(sigma,2)*(normal_pdf(y)-normal_pdf(x))*(normal_pdf(x_max)-normal_pdf(x_min))-1/pow(sigma,2)*(normal_cdf(y)-normal_cdf(x))*(normal_pdf_grad(x_max)-normal_pdf_grad(x_min)))/pow(normal_cdf(x_max)-normal_cdf(x_min),2);
+        double D1 = 2/pow(sigma,2)*(normal_cdf(y)-normal_cdf(x))*pow(normal_pdf(x_max)-normal_pdf(x_min),2)/pow(normal_cdf(x_max)-normal_cdf(x_min),3);
         return D3+D2+D1;
     }else{
         return -1;
     }
 }
 
-double NormalINC_hess_si2(double y, double x, double x_max, double x_min,double mu, double sigma){
+double normal_inc_hess_si2(double y, double x, double x_max, double x_min,double mu, double sigma){
     if (y>=x){
-        double D3 = (NormalPDF_grad(y)*pow(y/sigma,2)-NormalPDF_grad(x)*pow(x/sigma,2)+NormalPDF(y)*2*y/pow(sigma,2)-NormalPDF(x)*2*x/pow(sigma,2))/(NormalCDF(x_max)-NormalCDF(x_min));
-        double D2 = (-(NormalPDF_grad(x_max)*pow(x_max/sigma,2)-NormalPDF_grad(x_min)*pow(x_min/sigma,2)+NormalPDF(x_max)*2*x_max/pow(sigma,2)-NormalPDF(x_min)*2*x_min/pow(sigma,2))*(NormalCDF(y)-NormalCDF(x))-2*(NormalPDF(y)*y/sigma-NormalPDF(x)*x/sigma)*(NormalPDF(x_max)*x_max/sigma-NormalPDF(x_min)*x_min/sigma))/pow(NormalCDF(x_max)-NormalCDF(x_min),2);
-        double D1 = 2*pow(NormalPDF(x_max)*x_max/sigma-NormalPDF(x_min)*x_min/sigma,2)*(NormalCDF(y)-NormalCDF(x))/pow(NormalCDF(x_max)-NormalCDF(x_min),3);
+        double D3 = (normal_pdf_grad(y)*pow(y/sigma,2)-normal_pdf_grad(x)*pow(x/sigma,2)+normal_pdf(y)*2*y/pow(sigma,2)-normal_pdf(x)*2*x/pow(sigma,2))/(normal_cdf(x_max)-normal_cdf(x_min));
+        double D2 = (-(normal_pdf_grad(x_max)*pow(x_max/sigma,2)-normal_pdf_grad(x_min)*pow(x_min/sigma,2)+normal_pdf(x_max)*2*x_max/pow(sigma,2)-normal_pdf(x_min)*2*x_min/pow(sigma,2))*(normal_cdf(y)-normal_cdf(x))-2*(normal_pdf(y)*y/sigma-normal_pdf(x)*x/sigma)*(normal_pdf(x_max)*x_max/sigma-normal_pdf(x_min)*x_min/sigma))/pow(normal_cdf(x_max)-normal_cdf(x_min),2);
+        double D1 = 2*pow(normal_pdf(x_max)*x_max/sigma-normal_pdf(x_min)*x_min/sigma,2)*(normal_cdf(y)-normal_cdf(x))/pow(normal_cdf(x_max)-normal_cdf(x_min),3);
         return D3+D2+D1;
     }else{
         return -1;
     }
 }
 
-double NormalINC_hess_mu_si(double y, double x, double x_max, double x_min,double mu, double sigma){
+double normal_inc_hess_mu_si(double y, double x, double x_max, double x_min,double mu, double sigma){
     if (y>=x){
-        double D3 = (1/pow(sigma,2)*(NormalPDF(y)-NormalPDF(x))+(NormalPDF_grad(y)*y/pow(sigma,2)-NormalPDF_grad(x)*x/pow(sigma,2)))/(NormalCDF(x_max)-NormalCDF(x_min));
-        double D2 = (-1/pow(sigma,2)*(NormalCDF(y)-NormalCDF(x))*(NormalPDF(x_max)-NormalPDF(x_min))-(NormalPDF(y)*y/pow(sigma,2)-NormalPDF(x)*x/pow(sigma,2))*(NormalPDF(x_max)-NormalPDF(x_min))-(NormalCDF(y)-NormalCDF(x))*(NormalPDF_grad(x_max)*x_max/pow(sigma,2)-NormalPDF_grad(x_min)*x_min/pow(sigma,2))-(NormalPDF(y)-NormalPDF(x))*(NormalPDF(x_max)*x_max/pow(sigma,2)-NormalPDF(x_min)*x_min/pow(sigma,2)))/pow(NormalCDF(x_max)-NormalCDF(x_min),2);
-        double D1 = 2*(NormalCDF(y)-NormalCDF(x))*(NormalPDF(x_max)-NormalPDF(x_min))*(NormalPDF(x_max)*x_max/pow(sigma,2)-NormalPDF(x_min)*x_min/pow(sigma,2))/pow(NormalCDF(x_max)-NormalCDF(x_min),3);
+        double D3 = (1/pow(sigma,2)*(normal_pdf(y)-normal_pdf(x))+(normal_pdf_grad(y)*y/pow(sigma,2)-normal_pdf_grad(x)*x/pow(sigma,2)))/(normal_cdf(x_max)-normal_cdf(x_min));
+        double D2 = (-1/pow(sigma,2)*(normal_cdf(y)-normal_cdf(x))*(normal_pdf(x_max)-normal_pdf(x_min))-(normal_pdf(y)*y/pow(sigma,2)-normal_pdf(x)*x/pow(sigma,2))*(normal_pdf(x_max)-normal_pdf(x_min))-(normal_cdf(y)-normal_cdf(x))*(normal_pdf_grad(x_max)*x_max/pow(sigma,2)-normal_pdf_grad(x_min)*x_min/pow(sigma,2))-(normal_pdf(y)-normal_pdf(x))*(normal_pdf(x_max)*x_max/pow(sigma,2)-normal_pdf(x_min)*x_min/pow(sigma,2)))/pow(normal_cdf(x_max)-normal_cdf(x_min),2);
+        double D1 = 2*(normal_cdf(y)-normal_cdf(x))*(normal_pdf(x_max)-normal_pdf(x_min))*(normal_pdf(x_max)*x_max/pow(sigma,2)-normal_pdf(x_min)*x_min/pow(sigma,2))/pow(normal_cdf(x_max)-normal_cdf(x_min),3);
         return D3+D2+D1;
     }else{
         return -1;
@@ -95,58 +95,58 @@ double NormalINC_hess_mu_si(double y, double x, double x_max, double x_min,doubl
 }
 
 //Bin the lengths to speed up the inference
-void FragArrayBin(int number, int &BinNum, int*& Length, double *& Freq, double*& BinLength, double*& BinFreq){
-    if((BinNum >= number) || (BinNum)<=0){
+void frag_array_bin(int number, int &bin_num, int*& length, double *& freq, double*& bin_length, double*& bin_freq){
+    if((bin_num >= number) || (bin_num)<=0){
         // Can be further optimized, imagin the distribution is not increasing by 1 each time.
-        BinNum = number;
-        for(int j=0;j<BinNum;j++){
-            BinLength[j] = (double)Length[j];
-            BinFreq[j] = Freq[j];
+        bin_num = number;
+        for(int j=0;j<bin_num;j++){
+            bin_length[j] = (double)length[j];
+            bin_freq[j] = freq[j];
         }
     }else{
-        double d = (double)number/(double)BinNum;
+        double d = (double)number/(double)bin_num;
         double i, f;
-        BinLength[0] = Length[0]-0.5;
-        BinFreq[0] = Freq[0];
+        bin_length[0] = length[0]-0.5;
+        bin_freq[0] = freq[0];
         int k = 0;
-        for(int j=1; j<BinNum; j++){
+        for(int j=1; j<bin_num; j++){
             f = modf(j*d, &i);
-            BinLength[j] = Length[(int)i-1]+0.5+f;
+            bin_length[j] = length[(int)i-1]+0.5+f;
             for (int l=k+1;l<(int)i;l++){
-                BinFreq[j-1] += Freq[l];
+                bin_freq[j-1] += freq[l];
             }
-            double f1=BinLength[j]-round(BinLength[j])+0.5;
-            BinFreq[j-1] += f1*Freq[(int)i];
-            BinFreq[j] += (1-f1)*Freq[(int)i];
+            double f1=bin_length[j]-round(bin_length[j])+0.5;
+            bin_freq[j-1] += f1*freq[(int)i];
+            bin_freq[j] += (1-f1)*freq[(int)i];
             k = (int)i;
-            BinLength[j-1] = (BinLength[j-1]+BinLength[j])/2;
+            bin_length[j-1] = (bin_length[j-1]+bin_length[j])/2;
         }
         for (int l=k+1;l<number;l++){
-            BinFreq[BinNum-1] += Freq[l];
+            bin_freq[bin_num-1] += freq[l];
         }
-        BinLength[BinNum-1] = (BinLength[BinNum-1]+Length[number-1]+0.5)/2;
+        bin_length[bin_num-1] = (bin_length[bin_num-1]+length[number-1]+0.5)/2;
     }
 }
 
 // Can deal with both counts and freqs.
-void FragArrayReader(int len_limit, int& number, int*& Length, double *& Freq, const char* filename,int STRLENS){
+void frag_array_reader(int len_limit, int& number, int*& length, double *& freq, const char* filename,int strlens){
     int n = 0;
     int m = 0;
-    double Sumf = 0;
+    double sumf = 0;
     gzFile gz = Z_NULL;
-    std::vector<char> bufv(STRLENS);
+    std::vector<char> bufv(strlens);
     char *buf = bufv.data();
     
     gz = gzopen(filename, "r");
     assert(gz!=Z_NULL);
     if (len_limit>0){
-        while(gzgets(gz,buf,STRLENS)){
-            Length[n] = atoi(strtok(buf,"\n\t "));
-            Freq[n] = atof(strtok(NULL,"\n\t "));
-            //std::std::cout << "length "<< Length[n] << " FASERQ " << Freq[n] << std::endl;
-            if(Length[n] < len_limit){
+        while(gzgets(gz,buf,strlens)){
+            length[n] = atoi(strtok(buf,"\n\t "));
+            freq[n] = atof(strtok(NULL,"\n\t "));
+            //std::std::cout << "length "<< length[n] << " FASERQ " << freq[n] << std::endl;
+            if(length[n] < len_limit){
                 m = n;
-                Sumf += Freq[n];
+                sumf += freq[n];
             }
             n++;
         }
@@ -154,77 +154,77 @@ void FragArrayReader(int len_limit, int& number, int*& Length, double *& Freq, c
         gzclose(gz);
         number = m;
     }else{
-        while(gzgets(gz,buf,STRLENS)){
-            Length[n] = atoi(strtok(buf,"\n\t "));
-            Freq[n] = atof(strtok(NULL,"\n\t "));
-            Sumf += Freq[n];
+        while(gzgets(gz,buf,strlens)){
+            length[n] = atoi(strtok(buf,"\n\t "));
+            freq[n] = atof(strtok(NULL,"\n\t "));
+            sumf += freq[n];
             n++;
         }
         gzclose(gz);
         number = n;
     }
     for(int i=0;i<number;i++){
-        Freq[i] = Freq[i]/Sumf;
+        freq[i] = freq[i]/sumf;
     }
 }
 
-void parse_tabledata(const char* filename,double** Table,int STRLENS){
+void parse_table_data(const char* filename,double** table,int strlens){
     //int numpos = MAXLENGTH*2;
     //int numcolumn = 16 + 4;
     int i = 0;
-    //double Sumf = 0;
+    //double sumf = 0;
     gzFile gz = Z_NULL;
-    std::vector<char> bufv(STRLENS);
+    std::vector<char> bufv(strlens);
     char *buf = bufv.data();
     
     gz = gzopen(filename, "r");
     assert(gz!=Z_NULL);
-    while(gzgets(gz,buf,STRLENS)){
-        //Length[n] = atoi(strtok(buf,"\n\t "));
+    while(gzgets(gz,buf,strlens)){
+        //length[n] = atoi(strtok(buf,"\n\t "));
         strtok(buf,"\t\n ");
         strtok(NULL,"\t\n ");
         for (int j=0;j<16;j++){
-            Table[i][j+2]=atof(strtok(NULL,"\t\n "));
+            table[i][j+2]=atof(strtok(NULL,"\t\n "));
         }
         i++;
-        //        Sumf += Freq[n];
+        //        sumf += freq[n];
         //        n++;
     }
 
     gzclose(gz);
 }
 
-int tabreader(char *tabname,int STRLENS,double** mm5p, double **mm3p,int ncycle){
+int tab_reader(char *tabname,int strlens,double** mm5p, double **mm3p,int ncycle){
     int numpos = ncycle*2+1;
     int numcolumn = 16 + 4;
-    double ** Table = (double **) malloc(numpos*(sizeof(double *))); /*I allocate memory here.  If this function is called many times it may be better to move the memmory allocation out of this function*/
+    double ** table = (double **) malloc(numpos*(sizeof(double *))); /*I allocate memory here.  If this function is called many times it may be better to move the memmory allocation out of this function*/
     for (int i=0; i<numpos; i++){
-        Table[i]=(double *) malloc(numcolumn*(sizeof(double)));
+        table[i]=(double *) malloc(numcolumn*(sizeof(double)));
     }
     
     
     if(tabname){
-        //parse_tabledata(tabname, Table);
-      parse_tabledata(tabname,Table,STRLENS);
+        //parse_table_data(tabname, table);
+      parse_table_data(tabname,table,strlens);
         fprintf(stderr,"The tab file %s has been inputted successfully \t %d\n",tabname,ncycle);
     }
     
     for (int i=0; i<ncycle; i++){
         for (int j=0; j<16;j++){
-            mm5p[i][j] = Table[i+1][j+2];
-            mm3p[i][j] = Table[i+ncycle+1][j+2];
+            mm5p[i][j] = table[i+1][j+2];
+            mm3p[i][j] = table[i+ncycle+1][j+2];
         }
     }
     for (int i = 0; i < 2*ncycle+1; i++){
-        free(Table[i]);
+        free(table[i]);
     }
-    free(Table);
+    free(table);
     return 0;
 }
 
 
-int bamreader(char *fname,faidx_t * seq_ref, int len_limit, int &len_min,int *Frag_len, double *Frag_freq,int &number,double **mm5p,double **mm3p,int ncycle){
-    char *refName = NULL;
+int bam_reader(char *fname,faidx_t * seq_ref, int len_limit, int &len_min,int *frag_len, double *frag_freq,int &number,double **mm5p,double **mm3p,int ncycle){
+    char *ref_name = NULL;
     clock_t t=clock();
     time_t t2=time(NULL);
     
@@ -239,7 +239,7 @@ int bamreader(char *fname,faidx_t * seq_ref, int len_limit, int &len_min,int *Fr
         }else{
             fprintf(stderr, "Reference is not provided, and it will be reconstructed according to the MD tags!\n");
         }
-        parse_sequencingdata1(refName,fname,mapped_only,se_only,mapq,seq_ref,len_limit,len_min,Frag_len,Frag_freq,number,mm5p,mm3p, ncycle);
+        parse_sequencing_data(ref_name,fname,mapped_only,se_only,mapq,seq_ref,len_limit,len_min,frag_len,frag_freq,number,mm5p,mm3p, ncycle);
     }
     
     fprintf(stderr,
@@ -251,7 +251,7 @@ int bamreader(char *fname,faidx_t * seq_ref, int len_limit, int &len_min,int *Fr
 }
 
 
-void CaldeamRate_b(double lambda, double delta, double delta_s, double nu, int len_limit,double **deamRateCT,double **deamRateGA,int ncycle){
+void calc_deam_rate_b(double lambda, double delta, double delta_s, double nu, int len_limit,double **deam_rate_ct,double **deam_rate_ga,int ncycle){
     for(int n=0; n<ncycle; n++){
         //    int n = 0;
         for(int L=30; L<len_limit; L++){
@@ -287,15 +287,15 @@ void CaldeamRate_b(double lambda, double delta, double delta_s, double nu, int l
             p1_r = p1_r/4;
             double p2_r = pow(1-lambda,n+1)/2;
             double p3_r = 1 - pow(1-lambda,n+1)/2-p1_r;
-            deamRateCT[L-30][n] = (p3_l*delta+p4_l*delta_s);
-            deamRateGA[L-30][n] = (p1_r*delta+p2_r*delta_s);
-            deamRateCT[L-30][30-1-n] = (p3_r*delta);
-            deamRateGA[L-30][30-1-n] = (p1_l*delta);
+            deam_rate_ct[L-30][n] = (p3_l*delta+p4_l*delta_s);
+            deam_rate_ga[L-30][n] = (p1_r*delta+p2_r*delta_s);
+            deam_rate_ct[L-30][30-1-n] = (p3_r*delta);
+            deam_rate_ga[L-30][30-1-n] = (p1_l*delta);
         }
     }
 }
 
-void CaldeamRate_nb(double lambda, double delta, double delta_s, double nu, int len_limit,double **deamRateCT,double **deamRateGA,int ncycle){
+void calc_deam_rate_nb(double lambda, double delta, double delta_s, double nu, int len_limit,double **deam_rate_ct,double **deam_rate_ga,int ncycle){
     for(int n=0; n<ncycle; n++){
         //double freqCT1 = 0;
         //double freqGA1 = 0;
@@ -333,10 +333,10 @@ void CaldeamRate_nb(double lambda, double delta, double delta_s, double nu, int 
             p1_r = p1_r/4;
             double p2_r = pow(1-lambda,n+1)/2;
             double p3_r = 1 - pow(1-lambda,n+1)/2-p1_r;
-            deamRateCT[L-30][n] = ((p1_r+p3_l)/2*delta+(p2_r+p4_l)/2*delta_s); //Lateral increments 1 for C to T (5') and G to A (3')
-            deamRateCT[L-30][30-n-1] = (p1_l+p3_r)/2*delta; //Lateral increments 2 for C to T (3') and G to A (5')
-            deamRateGA[L-30][n] = deamRateCT[L-30][n];
-            deamRateGA[L-30][30-n-1] = deamRateCT[L-30][30-n-1];
+            deam_rate_ct[L-30][n] = ((p1_r+p3_l)/2*delta+(p2_r+p4_l)/2*delta_s); //Lateral increments 1 for C to T (5') and G to A (3')
+            deam_rate_ct[L-30][30-n-1] = (p1_l+p3_r)/2*delta; //Lateral increments 2 for C to T (3') and G to A (5')
+            deam_rate_ga[L-30][n] = deam_rate_ct[L-30][n];
+            deam_rate_ga[L-30][30-n-1] = deam_rate_ct[L-30][30-n-1];
     
         }
 
@@ -345,11 +345,11 @@ void CaldeamRate_nb(double lambda, double delta, double delta_s, double nu, int 
 
 
 //QUALITY CONTROL and LENGTH DISTRIBUTION
-void parse_sequencingdata1(char *refName,char *fname, int mapped_only,int se_only,int mapq, faidx_t *seq_ref,int len_limit, int & len_min,int *Frag_len, double *Frag_freq,int &number,double** mm5p, double **mm3p,int ncycle){
+void parse_sequencing_data(char *ref_name,char *fname, int mapped_only,int se_only,int mapq, faidx_t *seq_ref,int len_limit, int & len_min,int *frag_len, double *frag_freq,int &number,double** mm5p, double **mm3p,int ncycle){
   //    fprintf(stderr,"mapped_only: %d\n",mapped_only);
     htsFormat *dingding3 =(htsFormat*) calloc(1,sizeof(htsFormat));
 
-    char reconstructedRef[512];
+    char reconstructed_ref[512];
     char myread[512];
     char myrefe[512];
     std::pair< kstring_t*, std::vector<int> >  mypair;
@@ -358,17 +358,17 @@ void parse_sequencingdata1(char *refName,char *fname, int mapped_only,int se_onl
     kstr->s=NULL;
     mypair.first = kstr;
     samFile *in=NULL;
-    char refeBase;
-    char readBase;
+    char refe_base;
+    char read_base;
     
     //code below only relevant if using cram files
-    if(refName){
-        char *ref =(char*) malloc(10 + strlen(refName) + 1);
-        snprintf(ref,10 + strlen(refName) + 1, "reference=%s", refName);
+    if(ref_name){
+        char *ref =(char*) malloc(10 + strlen(ref_name) + 1);
+        snprintf(ref,10 + strlen(ref_name) + 1, "reference=%s", ref_name);
         hts_opt_add((hts_opt **)&dingding3->specific,ref);
         free(ref);
     }
-    if(strstr(fname,".cram")!=NULL && refName==NULL){
+    if(strstr(fname,".cram")!=NULL && ref_name==NULL){
         fprintf(stderr,"\t-> cram file requires reference with -T FILE.fa \n");
         exit(0);
     }
@@ -386,9 +386,9 @@ void parse_sequencingdata1(char *refName,char *fname, int mapped_only,int se_onl
     int ret;
 
     unsigned char * indref = NULL;
-    double Frag_len_count[512];
+    double frag_len_count[512];
     for (int j=0;j<512;j++){
-        Frag_len_count[j] = 0.0;
+        frag_len_count[j] = 0.0;
     }
     double num = 0.0;
     len_min = 512;
@@ -416,16 +416,16 @@ void parse_sequencingdata1(char *refName,char *fname, int mapped_only,int se_onl
             continue;
 
         //then we simply write it to the output
-        memset(reconstructedRef,0,512);
+        memset(reconstructed_ref,0,512);
         memset(myread,'N',512);
         memset(myrefe,'N',512);
         
         if (seq_ref != NULL){
             //If reference is provided, calculate the reference based on the reference, the positions, the read and the CIGAR
-            wrapperwithref(b,hdr,myread,myrefe,seq_ref);
+            wrapper_with_ref(b,hdr,myread,myrefe,seq_ref);
         }else{
             //If reference is not provided, calculate the reference based on the MD tag and the read
-            reconstructRefWithPosHTS(b,mypair,reconstructedRef);
+            reconstruct_ref_with_pos_hts(b,mypair,reconstructed_ref);
             wrapper(b,mypair.first->s,mypair.second,0,0,NULL,NULL,1,myread,myrefe);
         }
         //      for(int i=0;i<b->core.l_qseq;i++){
@@ -440,51 +440,51 @@ void parse_sequencingdata1(char *refName,char *fname, int mapped_only,int se_onl
         if (b->core.l_qseq>=30 && b->core.l_qseq<len_limit){
             len_min = (b->core.l_qseq > len_min ? len_min : b->core.l_qseq);
             //Using the global length distribution to mimic the local distribution, and this might lead to some biases and can be fixed by counting the length distribution cycle position wisely, but I am lazy for now.
-            Frag_len_count[b->core.l_qseq] = Frag_len_count[b->core.l_qseq] + 1.00;
+            frag_len_count[b->core.l_qseq] = frag_len_count[b->core.l_qseq] + 1.00;
             num = num + 1.00;
             
             
             for (int cycle=0;cycle<b->core.l_qseq;cycle++){
-                refeBase = refToChar[(unsigned char)myrefe[cycle]];
-                readBase = refToChar[(unsigned char)myread[cycle]];
+                refe_base = ref_to_char[(unsigned char)myrefe[cycle]];
+                read_base = ref_to_char[(unsigned char)myread[cycle]];
                 //std::cout << max_site << "\n";
                 //if (pos<max_site){
                 //   std::cout<<pos<<" "<<max_site<<"\n";
                 //}
                 
-		if(refeBase!=4 && readBase!=4 ){
+		if(refe_base!=4 && read_base!=4 ){
                     int dist5p=cycle;
                     int dist3p=b->core.l_qseq-1-cycle;
                     if( bam_is_rev(b) ){
                         // std::cout<<"rev "<<"\t";
-                        refeBase=com[(int)refeBase];
-                        readBase=com[(int)readBase];
+                        refe_base=com[(int)refe_base];
+                        read_base=com[(int)read_base];
                         //dist5p=int(al.QueryBases.size())-1-i;
                         dist5p=int(b->core.l_qseq)-1-cycle;
                         dist3p=cycle;
                     }
                     if(dist5p<ncycle)
-                        mm5p[dist5p][(int)toIndex[(int)refeBase][(int)readBase]] += 1.00;
+                        mm5p[dist5p][(int)to_index[(int)refe_base][(int)read_base]] += 1.00;
                     if(dist3p<ncycle)
-                        mm3p[dist3p][(int)toIndex[(int)refeBase][(int)readBase]] += 1.00;
+                        mm3p[dist3p][(int)to_index[(int)refe_base][(int)read_base]] += 1.00;
                     temp = temp + 1;
                 }
             }
         }
     }
     int l0 = 0;
-    while (Frag_len_count[l0] == 0){
+    while (frag_len_count[l0] == 0){
         l0++;
     }
     int l1 = 512-1;
-    while (Frag_len_count[l1] == 0){
+    while (frag_len_count[l1] == 0){
         l1--;
     }
     
     int k = 0;
     for (int l2 = l0; l2<=l1; l2++){
-        Frag_len[k] = l2;
-        Frag_freq[k] = Frag_len_count[l2]/num;
+        frag_len[k] = l2;
+        frag_freq[k] = frag_len_count[l2]/num;
         k = k+1;
     }
     number = k;

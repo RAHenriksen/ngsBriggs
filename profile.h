@@ -16,66 +16,18 @@
 #define bam_is_read1(b)       (((b)->core.flag&BAM_FREAD1)      != 0)
 #define bam_is_failed(b)      ( bam_is_qcfailed(b) || bam_is_rmdup(b) || bam_is_supp(b) )
 
-typedef struct{
-  size_t nreads;
-  float **mm5pF;
-  float **mm3pF;
-}triple;
+extern const char to_index[4][4];
 
-
-extern char toIndex[4][4];
-
-
-class damage{
-  char *reconstructedTemp;
-public:
-  int nthreads;
-  int MAXLENGTH;
-  int minQualBase;//currently not set; should be set in init_damage
-  int nclass;
-  float **mm5pF;//will point to first. Just a hack
-  float **mm3pF;//will point to first. Just a hack
-  std::pair< kstring_t*, std::vector<int> >  reconstructedReference;
-  std::map<int,triple > assoc;
-  void write(char *prefix,bam_hdr_t *hdr);
-  void bwrite(char *prefix,bam_hdr_t *hdr);
-  int damage_analysis( bam1_t *b,int whichclass,float incval);
-  void printit(FILE *fp,int l);
-  int temp_len;
-  damage(int maxlen,int nthd,int minqb){
-    temp_len = 512;
-    MAXLENGTH = maxlen;
-    minQualBase = minqb;
-    nthreads = nthd;
-    reconstructedTemp=(char*)calloc(temp_len,1);
-    kstring_t *kstr =new kstring_t;
-    kstr->l=kstr->m=0;
-    kstr->s=NULL;
-    reconstructedReference.first = kstr;
-    mm5pF=mm3pF=NULL;
-  }
-  ~damage(){free(reconstructedTemp);}
-};
-
-void destroy_damage(damage *dmg);
-
-std::map<int,double *> load_bdamage3(const char *fname,int howmany);
 
 typedef struct{
   int nreads;//this is nalignements
-  double *fwD;
-  double *bwD;
-}mydataD;
+  double *fw_d;
+  double *bw_d;
+}bdamage_data;
 
-typedef struct{
-  int nreads;//this is nalignements
-  double *data;
-}mydata2;
-
-void wrapper(const bam1_t *b,const char * reconstructedReference,const std::vector<int> &  reconstructedReferencePos,const int & minQualBase, int MAXLENGTH,float **mm5p,float **mm3p,float incval,char myread[512],char myref[512]);
-std::map<int, mydataD> load_bdamage_full(const char* fname,int &printlength);
-std::map<int, mydata2> load_lcastat(const char* fname);
-void  reconstructRefWithPosHTS(const bam1_t   * b,std::pair< kstring_t *, std::vector<int> > &pp,char *reconstructedTemp);
-extern char refToChar[256];
-extern char com[5];
-void wrapperwithref(const bam1_t   * b,const bam_hdr_t  *hdr, char myread[512], char myref[512],faidx_t *seq_ref);
+void wrapper(const bam1_t *b,const char * reconstructed_reference,const std::vector<int> &  reconstructed_reference_pos,const int & min_qual_base, int max_length,float **mm5p,float **mm3p,float incval,char myread[512],char myref[512]);
+std::map<int, bdamage_data> load_bdamage_full(const char* fname,int &printlength);
+void  reconstruct_ref_with_pos_hts(const bam1_t   * b,std::pair< kstring_t *, std::vector<int> > &pp,char *reconstructed_temp);
+extern const char ref_to_char[256];
+extern const char com[5];
+void wrapper_with_ref(const bam1_t   * b,const bam_hdr_t  *hdr, char myread[512], char myref[512],faidx_t *seq_ref);
