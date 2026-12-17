@@ -18,7 +18,7 @@
 typedef unsigned char uchar;
 
 
-double NoPMDGivenAnc_b(char reffrag[], char frag[], int L, double lambda, double delta, double delta_s, double nv,double Tol,int l_check){
+double no_pmd_given_anc_b(char reffrag[], char frag[], int L, double lambda, double delta, double delta_s, double nv,double tol,int l_check){
     double np_pmd_anc=0; // probability of no pmd given ancient
     double p = 0;
     //Investigate each possible left and right 5' overhang pair with (l,r) <= l_check (15)
@@ -34,7 +34,7 @@ double NoPMDGivenAnc_b(char reffrag[], char frag[], int L, double lambda, double
             }
             // Joint probability of (l,r)
             double dp = 4*pl*pr/(3+(1-pow(1-lambda,L-1)-(L-1)*lambda*pow(1-lambda,L-1))/(pow(1-pow(1-lambda,L-1),2)));
-            if (dp > Tol){
+            if (dp > tol){
                 // Probability
                 double pnick = 0;
                 for (int npos=l; npos<=l_check-1; npos++){ //Nick is within left l_check region
@@ -83,8 +83,8 @@ double NoPMDGivenAnc_b(char reffrag[], char frag[], int L, double lambda, double
                 for (int npos = L-l_check; npos <= L-r-1; npos++){ //Nick is within right l_check region
                     double l2 = 0;
                     for (int i=0; i<l_check; i++){
-                        //double error2 = PhredError[seqError[L-i-1]];
-                        //double error2AThird = PhredErrorAThird[seqError[L-i-1]];
+                        //double error2 = PhredError[seq_error[L-i-1]];
+                        //double error2AThird = PhredErrorAThird[seq_error[L-i-1]];
                         if (reffrag[L-i-1]<4){
                             if (reffrag[L-i-1]==2 && i <= r-1){ // G to G, right single strand part
                                 l2 += log(1-delta_s);
@@ -105,8 +105,8 @@ double NoPMDGivenAnc_b(char reffrag[], char frag[], int L, double lambda, double
                             }
                         }
                         
-                        // double error1 = PhredError[seqError[i]];
-                        // double error1AThird = PhredErrorAThird[seqError[i]];
+                        // double error1 = PhredError[seq_error[i]];
+                        // double error1AThird = PhredErrorAThird[seq_error[i]];
                         if (reffrag[i]<4){
                             if (reffrag[i]==1 && i<=l-1){ // C to C, left single strand part
                                 l2 += log(1-delta_s);
@@ -131,8 +131,8 @@ double NoPMDGivenAnc_b(char reffrag[], char frag[], int L, double lambda, double
                 //nick occurring outside both l_check region
                 double l2 = 0;
                 for (int i=0; i<l_check; i++){
-                    // double error1 = PhredError[seqError[i]];
-                    // double error1AThird = PhredErrorAThird[seqError[i]];
+                    // double error1 = PhredError[seq_error[i]];
+                    // double error1AThird = PhredErrorAThird[seq_error[i]];
                     if (reffrag[i]<4){
                         if (reffrag[i]==1 && i<=l-1){ // C to C, left single strand part
                             l2 += log(1-delta_s);
@@ -149,8 +149,8 @@ double NoPMDGivenAnc_b(char reffrag[], char frag[], int L, double lambda, double
                         }
                     }
                     
-                    // double error2 = PhredError[seqError[L-i-1]];
-                    // double error2AThird = PhredErrorAThird[seqError[L-i-1]];
+                    // double error2 = PhredError[seq_error[L-i-1]];
+                    // double error2AThird = PhredErrorAThird[seq_error[L-i-1]];
                     if (reffrag[L-i-1]<4){
                         if (reffrag[L-i-1]==2 && i <= r-1){ // G to G, right single strand part
                             l2 += log(1-delta_s);
@@ -178,13 +178,13 @@ double NoPMDGivenAnc_b(char reffrag[], char frag[], int L, double lambda, double
                 pr += 0.5;
             }
             double dp = 4*pl*pr/(3+(1-pow(1-lambda,L-1)-(L-1)*lambda*pow(1-lambda,L-1))/(pow(1-pow(1-lambda,L-1),2)));
-            if (dp >= Tol){
+            if (dp >= tol){
                 double pnick = 0;
                 for (int npos=l; npos<=(l_check-1 < L-r-1 ? l_check-1 : L-r-1); npos++){ //Nick is within left l_check region
                     double l2 = 0;
                     for (int i=0; i<l_check; i++){
-                        // double error1 = PhredError[seqError[i]];
-                        // double error1AThird = PhredErrorAThird[seqError[i]];
+                        // double error1 = PhredError[seq_error[i]];
+                        // double error1AThird = PhredErrorAThird[seq_error[i]];
                         if (reffrag[i]<4){
                             if (reffrag[i]==1 && i<=l-1){// C to C, left single strand part
                                 l2 += log(1-delta_s);
@@ -205,8 +205,8 @@ double NoPMDGivenAnc_b(char reffrag[], char frag[], int L, double lambda, double
                             }
                         }
                         
-                        // double error2 = PhredError[seqError[L-i-1]];
-                        // double error2AThird = PhredErrorAThird[seqError[L-i-1]];
+                        // double error2 = PhredError[seq_error[L-i-1]];
+                        // double error2AThird = PhredErrorAThird[seq_error[L-i-1]];
                         if (reffrag[L-i-1]<4){
                             if (reffrag[L-i-1]==2){ // G to G, right single strand part
                                 l2 += log(1-delta_s);
@@ -226,8 +226,8 @@ double NoPMDGivenAnc_b(char reffrag[], char frag[], int L, double lambda, double
                 //nick occurring outside both l_check region
                 double l2 = 0;
                 for (int i=0; i<l_check; i++){
-                    // double error1 = PhredError[seqError[i]];
-                    // double error1AThird = PhredErrorAThird[seqError[i]];
+                    // double error1 = PhredError[seq_error[i]];
+                    // double error1AThird = PhredErrorAThird[seq_error[i]];
                     if (reffrag[i]<4){
                         if (reffrag[i]==1 && i<=l-1){ // C to C, left single strand part
                             l2 += log(1-delta_s);
@@ -244,8 +244,8 @@ double NoPMDGivenAnc_b(char reffrag[], char frag[], int L, double lambda, double
                         }
                     }
                     
-                    // double error2 = PhredError[seqError[L-i-1]];
-                    // double error2AThird = PhredErrorAThird[seqError[L-i-1]];
+                    // double error2 = PhredError[seq_error[L-i-1]];
+                    // double error2AThird = PhredErrorAThird[seq_error[L-i-1]];
                     if (reffrag[L-i-1]<4){
                         if (reffrag[L-i-1]==2 && i <= r-1){ // G to G, right single strand part
                             l2 += log(1-delta_s);
@@ -276,14 +276,14 @@ double NoPMDGivenAnc_b(char reffrag[], char frag[], int L, double lambda, double
             }
             // Joint probability of (l,r)
             double dp = 4*pl*pr/(3+(1-pow(1-lambda,L-1)-(L-1)*lambda*pow(1-lambda,L-1))/(pow(1-pow(1-lambda,L-1),2)));
-            if (dp > Tol){
+            if (dp > tol){
                 double pnick = 0;
                 
                 for (int npos = (L-l_check-1 > l ? L-l_check-1 : l); npos <= L-r-1; npos++){ //Nick is within right l_check region
                     double l2 = 0;
                     for (int i=0; i<l_check; i++){
-                        //double error2 = PhredError[seqError[L-i-1]];
-                        //double error2AThird = PhredErrorAThird[seqError[L-i-1]];
+                        //double error2 = PhredError[seq_error[L-i-1]];
+                        //double error2AThird = PhredErrorAThird[seq_error[L-i-1]];
                         if (reffrag[L-i-1]<4){
                             if (reffrag[L-i-1]==2 && i <= r-1){ // G to G, right single strand part
                                 l2 += log(1-delta_s);
@@ -304,8 +304,8 @@ double NoPMDGivenAnc_b(char reffrag[], char frag[], int L, double lambda, double
                             }
                         }
                         
-                        // double error1 = PhredError[seqError[i]];
-                        // double error1AThird = PhredErrorAThird[seqError[i]];
+                        // double error1 = PhredError[seq_error[i]];
+                        // double error1AThird = PhredErrorAThird[seq_error[i]];
                         if (reffrag[i]<4){
                             if (reffrag[i]==1){ // C to C, left single strand part
                                 l2 += log(1-delta_s);
@@ -325,8 +325,8 @@ double NoPMDGivenAnc_b(char reffrag[], char frag[], int L, double lambda, double
                 // nick occurring outside both l_check region
                 double l2 = 0;
                 for (int i=0; i<l_check; i++){
-                    // double error1 = PhredError[seqError[i]];
-                    // double error1AThird = PhredErrorAThird[seqError[i]];
+                    // double error1 = PhredError[seq_error[i]];
+                    // double error1AThird = PhredErrorAThird[seq_error[i]];
                     if (reffrag[i]<4){
                         if (reffrag[i]==1){ // C to C, left single strand part
                             l2 += log(1-delta_s);
@@ -339,8 +339,8 @@ double NoPMDGivenAnc_b(char reffrag[], char frag[], int L, double lambda, double
                         }
                     }
                     
-                    // double error2 = PhredError[seqError[L-i-1]];
-                    // double error2AThird = PhredErrorAThird[seqError[L-i-1]];
+                    // double error2 = PhredError[seq_error[L-i-1]];
+                    // double error2AThird = PhredErrorAThird[seq_error[L-i-1]];
                     if (reffrag[L-i-1]<4){
                         if (reffrag[L-i-1]==2 && i <= r-1){ // G to G, right single strand part
                             l2 += log(1-delta_s);
@@ -364,11 +364,11 @@ double NoPMDGivenAnc_b(char reffrag[], char frag[], int L, double lambda, double
     }
     
     //Investigate each possible left and right 5' overhang pair with (l,r) > l_check (15)
-    if (1-p > Tol){
+    if (1-p > tol){
         double l2 = 0;
         for (int i=0; i<l_check; i++){
-            // double error1 = PhredError[seqError[i]];
-            // double error1AThird = PhredErrorAThird[seqError[i]];
+            // double error1 = PhredError[seq_error[i]];
+            // double error1AThird = PhredErrorAThird[seq_error[i]];
             if (reffrag[i]<4){
                 if (reffrag[i]==1){ // C to C, left single strand part
                     l2 += log(1-delta_s);
@@ -381,8 +381,8 @@ double NoPMDGivenAnc_b(char reffrag[], char frag[], int L, double lambda, double
                 }
             }
             
-            // double error2 = PhredError[seqError[L-i-1]];
-            // double error2AThird = PhredErrorAThird[seqError[L-i-1]];
+            // double error2 = PhredError[seq_error[L-i-1]];
+            // double error2AThird = PhredErrorAThird[seq_error[L-i-1]];
             if (reffrag[L-i-1]<4){
                 if (reffrag[L-i-1]==2){ // G to G, right single strand part
                     l2 += log(1-delta_s);
@@ -401,7 +401,7 @@ double NoPMDGivenAnc_b(char reffrag[], char frag[], int L, double lambda, double
 }
 
 
-double NoPMDGivenAnc_nb(char reffrag[], char frag[], int L, double lambda, double delta, double delta_s, double nv,double Tol,int l_check){
+double no_pmd_given_anc_nb(char reffrag[], char frag[], int L, double lambda, double delta, double delta_s, double nv,double tol,int l_check){
     double np_pmd_anc=0; // Likelihood
     double p = 0; // Accumulated prob of (l,r)
     //Investigate each possible left and right 5' overhang pair with (l,r) <= l_check (15)
@@ -418,7 +418,7 @@ double NoPMDGivenAnc_nb(char reffrag[], char frag[], int L, double lambda, doubl
             }
             // Joint probability of (l,r)
             double dp = 4*pl*pr/(3+(1-pow(1-lambda,L-1)-(L-1)*lambda*pow(1-lambda,L-1))/(pow(1-pow(1-lambda,L-1),2)));
-            if (dp > Tol){
+            if (dp > tol){
                 double pnick = 0; // Probability
                 //--------- - - - -                        - - - ------------//
                 //            /|\                                            //
@@ -426,8 +426,8 @@ double NoPMDGivenAnc_nb(char reffrag[], char frag[], int L, double lambda, doubl
                 for (int npos=l; npos<=l_check-1; npos++){ //Nick is within left l_check region
                     double l2 = 0;
                     for (int i=0; i<l_check; i++){
-                        //double error1 = PhredError[seqError[L-i-1]]; //rev-comp but error rate should be the same
-                        //double error1AThird = PhredErrorAThird[seqError[L-i-1]]; //rev-comp
+                        //double error1 = PhredError[seq_error[L-i-1]]; //rev-comp but error rate should be the same
+                        //double error1AThird = PhredErrorAThird[seq_error[L-i-1]]; //rev-comp
                         if (reffrag[L-i-1]<4){
                             if (reffrag[L-i-1]==2 && i<=l-1){// C to C, left single strand part, rev-comp
                                 l2 += log(1-delta_s);
@@ -448,8 +448,8 @@ double NoPMDGivenAnc_nb(char reffrag[], char frag[], int L, double lambda, doubl
                             }
                         }
                         
-                        //double error2 = PhredError[seqError[i]];
-                        //double error2AThird = PhredErrorAThird[seqError[i]];
+                        //double error2 = PhredError[seq_error[i]];
+                        //double error2AThird = PhredErrorAThird[seq_error[i]];
                         if (reffrag[i]<4){
                             if (reffrag[i]==1 && i <= r-1){ // G to G, right single strand part, rev-comp
                                 l2 += log(1-delta_s);
@@ -477,8 +477,8 @@ double NoPMDGivenAnc_nb(char reffrag[], char frag[], int L, double lambda, doubl
                 for (int npos = L-l_check; npos <= L-r-1; npos++){ //Nick is within right l_check region
                     double l2 = 0;
                     for (int i=0; i<l_check; i++){
-                        //double error2 = PhredError[seqError[i]];
-                        //double error2AThird = PhredErrorAThird[seqError[i]];
+                        //double error2 = PhredError[seq_error[i]];
+                        //double error2AThird = PhredErrorAThird[seq_error[i]];
                         if (reffrag[i]<4){
                             if (reffrag[i]==1 && i <= r-1){ // G to G, right single strand part, rev-comp
                                 l2 += log(1-delta_s);
@@ -499,8 +499,8 @@ double NoPMDGivenAnc_nb(char reffrag[], char frag[], int L, double lambda, doubl
                             }
                         }
                         
-                        // double error1 = PhredError[seqError[L-i-1]];
-                        // double error1AThird = PhredErrorAThird[seqError[L-i-1]];
+                        // double error1 = PhredError[seq_error[L-i-1]];
+                        // double error1AThird = PhredErrorAThird[seq_error[L-i-1]];
                         if (reffrag[L-i-1]<4){
                             if (reffrag[L-i-1]==2 && i<=l-1){ // C to C, left single strand part, rev-comp
                                 l2 += log(1-delta_s);
@@ -528,8 +528,8 @@ double NoPMDGivenAnc_nb(char reffrag[], char frag[], int L, double lambda, doubl
                 //                          |___ Nick                        //
                 double l2 = 0;
                 for (int i=0; i<l_check; i++){
-                    // double error1 = PhredError[seqError[L-i-1]];
-                    // double error1AThird = PhredErrorAThird[seqError[L-i-1]];
+                    // double error1 = PhredError[seq_error[L-i-1]];
+                    // double error1AThird = PhredErrorAThird[seq_error[L-i-1]];
                     if (reffrag[L-i-1]<4){
                         if (reffrag[L-i-1]==2 && i<=l-1){ // C to C, left single strand part, rev-comp
                             l2 += log(1-delta_s);
@@ -546,8 +546,8 @@ double NoPMDGivenAnc_nb(char reffrag[], char frag[], int L, double lambda, doubl
                         }
                     }
                     
-                    // double error2 = PhredError[seqError[i]];
-                    // double error2AThird = PhredErrorAThird[seqError[i]];
+                    // double error2 = PhredError[seq_error[i]];
+                    // double error2AThird = PhredErrorAThird[seq_error[i]];
                     if (reffrag[i]<4){
                         if (reffrag[i]==1 && i <= r-1){ // G to G, right single strand part, rev-comp
                             l2 += log(1-delta_s);
@@ -575,7 +575,7 @@ double NoPMDGivenAnc_nb(char reffrag[], char frag[], int L, double lambda, doubl
                 pr += 0.5;
             }
             double dp = 4*pl*pr/(3+(1-pow(1-lambda,L-1)-(L-1)*lambda*pow(1-lambda,L-1))/(pow(1-pow(1-lambda,L-1),2)));
-            if (dp >= Tol){
+            if (dp >= tol){
                 double pnick = 0;
                 //--------- - - - -                        ------------------//
                 //            /|\                                            //
@@ -583,8 +583,8 @@ double NoPMDGivenAnc_nb(char reffrag[], char frag[], int L, double lambda, doubl
                 for (int npos=l; npos<=(l_check-1 < L-r-1 ? l_check-1 : L-r-1); npos++){ //Nick is within left l_check region
                     double l2 = 0;
                     for (int i=0; i<l_check; i++){
-                        // double error1 = PhredError[seqError[L-i-1]];
-                        // double error1AThird = PhredErrorAThird[seqError[L-i-1]];
+                        // double error1 = PhredError[seq_error[L-i-1]];
+                        // double error1AThird = PhredErrorAThird[seq_error[L-i-1]];
                         if (reffrag[L-i-1]<4){
                             if (reffrag[L-i-1]==2 && i<=l-1){ // C to C, left single strand part, rev-comp
                                 l2 += log(1-delta_s);
@@ -605,8 +605,8 @@ double NoPMDGivenAnc_nb(char reffrag[], char frag[], int L, double lambda, doubl
                             }
                         }
                         
-                        // double error2 = PhredError[seqError[i]];
-                        // double error2AThird = PhredErrorAThird[seqError[i]];
+                        // double error2 = PhredError[seq_error[i]];
+                        // double error2AThird = PhredErrorAThird[seq_error[i]];
                         if (reffrag[i]<4){
                             if (reffrag[i]==1){ // G to G, right single strand part, rev-comp
                                 l2 += log(1-delta_s);
@@ -629,8 +629,8 @@ double NoPMDGivenAnc_nb(char reffrag[], char frag[], int L, double lambda, doubl
                 //                            |___ Nick                      //
                 double l2 = 0;
                 for (int i=0; i<l_check; i++){
-                    // double error1 = PhredError[seqError[L-i-1]];
-                    // double error1AThird = PhredErrorAThird[seqError[L-i-1]];
+                    // double error1 = PhredError[seq_error[L-i-1]];
+                    // double error1AThird = PhredErrorAThird[seq_error[L-i-1]];
                     if (reffrag[L-i-1]<4){
                         if (reffrag[L-i-1]==2 && i<=l-1){ // C to C, left single strand part, rev-comp
                             l2 += log(1-delta_s);
@@ -647,8 +647,8 @@ double NoPMDGivenAnc_nb(char reffrag[], char frag[], int L, double lambda, doubl
                         }
                     }
                     
-                    // double error2 = PhredError[seqError[i]];
-                    // double error2AThird = PhredErrorAThird[seqError[i]];
+                    // double error2 = PhredError[seq_error[i]];
+                    // double error2AThird = PhredErrorAThird[seq_error[i]];
                     if (reffrag[i]<4){
                         if (reffrag[i]==1){ // G to G, right single strand part, rev-comp
                             l2 += log(1-delta_s);
@@ -682,13 +682,13 @@ double NoPMDGivenAnc_nb(char reffrag[], char frag[], int L, double lambda, doubl
             }
             // Joint probability of (l,r)
             double dp = 4*pl*pr/(3+(1-pow(1-lambda,L-1)-(L-1)*lambda*pow(1-lambda,L-1))/(pow(1-pow(1-lambda,L-1),2)));
-            if (dp > Tol){
+            if (dp > tol){
                 double pnick = 0;
                 for (int npos = (L-l_check-1 > l ? L-l_check-1 : l); npos <= L-r-1; npos++){ //Nick is within right l_check region
                     double l2 = 0;
                     for (int i=0; i<l_check; i++){
-                        // double error2 = PhredError[seqError[i]];
-                        // double error2AThird = PhredErrorAThird[seqError[i]];
+                        // double error2 = PhredError[seq_error[i]];
+                        // double error2AThird = PhredErrorAThird[seq_error[i]];
                         if (reffrag[i]<4){
                             if (reffrag[i]==1 && i <= r-1){ // G to G, right single strand part, rev-comp
                                 l2 += log(1-delta_s);
@@ -709,8 +709,8 @@ double NoPMDGivenAnc_nb(char reffrag[], char frag[], int L, double lambda, doubl
                             }
                         }
                         
-                        // double error1 = PhredError[seqError[L-i-1]];
-                        // double error1AThird = PhredErrorAThird[seqError[L-i-1]];
+                        // double error1 = PhredError[seq_error[L-i-1]];
+                        // double error1AThird = PhredErrorAThird[seq_error[L-i-1]];
                         if (reffrag[L-i-1]<4){
                             if (reffrag[L-i-1]==2){ // C to C, left single strand part, rev-comp
                                 l2 += log(1-delta_s);
@@ -734,8 +734,8 @@ double NoPMDGivenAnc_nb(char reffrag[], char frag[], int L, double lambda, doubl
                 // nick occurring outside both l_check region
                 double l2 = 0;
                 for (int i=0; i<l_check; i++){
-                    // double error1 = PhredError[seqError[L-i-1]];
-                    // double error1AThird = PhredErrorAThird[seqError[L-i-1]];
+                    // double error1 = PhredError[seq_error[L-i-1]];
+                    // double error1AThird = PhredErrorAThird[seq_error[L-i-1]];
                     if (reffrag[L-i-1]<4){
                         if (reffrag[L-i-1]==2){ // C to C, left single strand part, rev-comp
                             l2 += log(1-delta_s);
@@ -748,8 +748,8 @@ double NoPMDGivenAnc_nb(char reffrag[], char frag[], int L, double lambda, doubl
                         }
                     }
                     
-                    // double error2 = PhredError[seqError[i]];
-                    // double error2AThird = PhredErrorAThird[seqError[i]];
+                    // double error2 = PhredError[seq_error[i]];
+                    // double error2AThird = PhredErrorAThird[seq_error[i]];
                     if (reffrag[i]<4){
                         if (reffrag[i]==1 && i <= r-1){ // G to G, right single strand part, rev-comp
                             l2 += log(1-delta_s);
@@ -776,11 +776,11 @@ double NoPMDGivenAnc_nb(char reffrag[], char frag[], int L, double lambda, doubl
     //                             /|\                           //
     //                              |___ Nick                    //
     //Investigate each possible left and right 5' overhang pair with (l,r) > l_check (15)
-    if (1-p > Tol){
+    if (1-p > tol){
         double l2 = 0;
         for (int i=0; i<l_check; i++){
-            // double error1 = PhredError[seqError[L-i-1]];
-            // double error1AThird = PhredErrorAThird[seqError[L-i-1]];
+            // double error1 = PhredError[seq_error[L-i-1]];
+            // double error1AThird = PhredErrorAThird[seq_error[L-i-1]];
             if (reffrag[L-i-1]<4){
                 if (reffrag[L-i-1]==2){ // C to C, left single strand part, rev-comp
                     l2 += log(1-delta_s);
@@ -793,8 +793,8 @@ double NoPMDGivenAnc_nb(char reffrag[], char frag[], int L, double lambda, doubl
                 }
             }
             
-            // double error2 = PhredError[seqError[i]];
-            // double error2AThird = PhredErrorAThird[seqError[i]];
+            // double error2 = PhredError[seq_error[i]];
+            // double error2AThird = PhredErrorAThird[seq_error[i]];
             if (reffrag[i]<4){
                 if (reffrag[i]==1){ // G to G, right single strand part, rev-comp
                     l2 += log(1-delta_s);
@@ -813,8 +813,8 @@ double NoPMDGivenAnc_nb(char reffrag[], char frag[], int L, double lambda, doubl
 }
 
 // The function below is for calculating the posterior prob of being ancient
-double AncProb(char reffrag[], char frag[], int L, double lambda, double delta, double delta_s, double nv, uint8_t seqError[], int model, double eps, double anc_mu, double anc_si, double mod_mu, double mod_si, int isrecal, int len_limit, int len_min,double Tol,int l_check){
-  double l_err = ErrorLik(reffrag, frag,  L,  seqError,l_check); // Modern Likelihood/Only Sequencing-error Likelihood
+double anc_prob(char reffrag[], char frag[], int L, double lambda, double delta, double delta_s, double nv, uint8_t seq_error[], int model, double eps, double anc_mu, double anc_si, double mod_mu, double mod_si, int isrecal, int len_limit, int len_min,double tol,int l_check){
+  double l_err = ErrorLik(reffrag, frag,  L,  seq_error,l_check); // Modern Likelihood/Only Sequencing-error Likelihood
     double prior_anc = 1-eps;
     double post_anc = 0;
     double l_anc_l = 1;
@@ -832,15 +832,15 @@ double AncProb(char reffrag[], char frag[], int L, double lambda, double delta, 
         l_err_l = normal_inc(y_max2, y_min2, x_max2, x_min2);
     }
     if (model==0){
-      double l_anc_b = PMDLik_b(reffrag, frag, L, lambda, delta, delta_s, nv, seqError,Tol,l_check); // Ancient Likelihood based on biotin model
+      double l_anc_b = PMDLik_b(reffrag, frag, L, lambda, delta, delta_s, nv, seq_error,tol,l_check); // Ancient Likelihood based on biotin model
         post_anc = prior_anc * l_anc_b * l_anc_l/(prior_anc * l_anc_b * l_anc_l+ (1-prior_anc) * l_err * l_err_l);
 	//double test = exp(-10);
         //cout<<prior_anc<<" "<<l_anc_b<<" "<<l_anc_l<<" "<<prior_anc * l_anc_b * l_anc_l<<" "<<test<<"Lei Lei Lei\n";
     }else if(model==1){
-      double l_anc_nb = 0.5*PMDLik_b(reffrag, frag, L, lambda, delta, delta_s, nv, seqError,Tol,l_check)+0.5*PMDLik_nb(reffrag, frag, L, lambda, delta, delta_s, nv, seqError,Tol,l_check); // Ancient Likelihood based on non-biotin model
+      double l_anc_nb = 0.5*PMDLik_b(reffrag, frag, L, lambda, delta, delta_s, nv, seq_error,tol,l_check)+0.5*PMDLik_nb(reffrag, frag, L, lambda, delta, delta_s, nv, seq_error,tol,l_check); // Ancient Likelihood based on non-biotin model
         //        cout << "l_anc_nb is "<<l_anc_nb<<"\n";
-        //        cout << "PMDLik_b is "<<PMDLik_b(reffrag, frag, L, lambda, delta, delta_s, nv, seqError)<<"\n";
-        //        cout << "PMDLik_nb is "<<PMDLik_nb(reffrag, frag, L, lambda, delta, delta_s, nv, seqError)<<"\n";
+        //        cout << "PMDLik_b is "<<PMDLik_b(reffrag, frag, L, lambda, delta, delta_s, nv, seq_error)<<"\n";
+        //        cout << "PMDLik_nb is "<<PMDLik_nb(reffrag, frag, L, lambda, delta, delta_s, nv, seq_error)<<"\n";
         post_anc = prior_anc * l_anc_nb * l_anc_l/(prior_anc * l_anc_nb * l_anc_l + (1-prior_anc) * l_err * l_err_l);
     }
     if (post_anc < 0){
@@ -853,18 +853,18 @@ double AncProb(char reffrag[], char frag[], int L, double lambda, double delta, 
 
 
 // The function below is for calculating the posterior prob of being damaged given ancient
-double PMDProb(char reffrag[], char frag[], int L, double lambda, double delta, double delta_s, double nv, uint8_t seqError[], int model,double Tol,int l_check){
-  double l_err = ErrorLik(reffrag, frag,  L,  seqError,l_check); // Modern Likelihood/Only Sequencing-error Likelihood
+double pmd_prob(char reffrag[], char frag[], int L, double lambda, double delta, double delta_s, double nv, uint8_t seq_error[], int model,double tol,int l_check){
+  double l_err = ErrorLik(reffrag, frag,  L,  seq_error,l_check); // Modern Likelihood/Only Sequencing-error Likelihood
     //double prior_pmd = 0.25+0.5*lambda/(1-pow(1-lambda,L-1))*(1-pow((1-lambda)*(1-delta_s/4)/(1-delta/4),L-1))/(1-(1-lambda)*(1-delta_s/4)/(1-delta/4))+0.25*pow(lambda,2)/pow(1-pow(1-lambda,L-1),2)*(1-pow((1-lambda)*(1-delta_s/4)/(1-delta/4),L-1))/pow(1-(1-lambda)*(1-delta_s/4)/(1-delta/4),2)-0.25*pow(lambda,2)/pow(1-pow(1-lambda,L-1),2)*(L-1)*pow((1-lambda)*(1-delta_s/4)/(1-delta/4),L-1)/(1-(1-lambda)*(1-delta_s/4)/(1-delta/4));
     //prior_pmd = 1 - prior_pmd * pow(1-delta,L)/(0.75+0.25*(1-pow(1-lambda,L-1)-(L-1)*lambda*pow(1-lambda,L-1))/pow(1-pow(1-lambda,L-1),2));
     double post_pmd = 0;
     if (model==0){
-      double l_anc_b = PMDLik_b(reffrag, frag, L, lambda, delta, delta_s, nv, seqError,Tol,l_check);
-      double np_pmd_anc_b = NoPMDGivenAnc_b(reffrag, frag, L, lambda, delta, delta_s, nv,Tol,l_check);
+      double l_anc_b = PMDLik_b(reffrag, frag, L, lambda, delta, delta_s, nv, seq_error,tol,l_check);
+      double np_pmd_anc_b = no_pmd_given_anc_b(reffrag, frag, L, lambda, delta, delta_s, nv,tol,l_check);
         post_pmd = 1-np_pmd_anc_b*l_err/l_anc_b;
     }else if(model==1){
-      double l_anc_nb = 0.5*PMDLik_b(reffrag, frag, L, lambda, delta, delta_s, nv, seqError,Tol,l_check) + 0.5*PMDLik_nb(reffrag, frag, L, lambda, delta, delta_s, nv, seqError,Tol,l_check);
-      double np_pmd_anc_nb = 0.5*NoPMDGivenAnc_b(reffrag, frag, L, lambda, delta, delta_s, nv,Tol,l_check)+0.5*NoPMDGivenAnc_nb(reffrag, frag, L, lambda, delta, delta_s, nv,Tol,l_check);
+      double l_anc_nb = 0.5*PMDLik_b(reffrag, frag, L, lambda, delta, delta_s, nv, seq_error,tol,l_check) + 0.5*PMDLik_nb(reffrag, frag, L, lambda, delta, delta_s, nv, seq_error,tol,l_check);
+      double np_pmd_anc_nb = 0.5*no_pmd_given_anc_b(reffrag, frag, L, lambda, delta, delta_s, nv,tol,l_check)+0.5*no_pmd_given_anc_nb(reffrag, frag, L, lambda, delta, delta_s, nv,tol,l_check);
         post_pmd = 1-np_pmd_anc_nb*l_err/l_anc_nb;
     }
     if (post_pmd < 0){
@@ -875,14 +875,14 @@ double PMDProb(char reffrag[], char frag[], int L, double lambda, double delta, 
     return post_pmd;
 }
 
-bam_hdr_t* calc_pp_pmd_prob(char *refName,char *ifname, char* ofname, int mapped_only,int se_only, int mapq, faidx_t *seq_ref, int len_limit, int len_min, int model, double eps, double lambda, double delta, double delta_s, double nv, double anc_mu, double anc_si, double mod_mu, double mod_si, int isrecal, kstring_t *str_cli,double **deamRateCT,double **deamRateGA,double Tol,int l_check)
+bam_hdr_t* calc_pp_pmd_prob(char *ref_name,char *ifname, char* ofname, int mapped_only,int se_only, int mapq, faidx_t *seq_ref, int len_limit, int len_min, int model, double eps, double lambda, double delta, double delta_s, double nv, double anc_mu, double anc_si, double mod_mu, double mod_si, int isrecal, kstring_t *str_cli,double **deam_rate_ct,double **deam_rate_ga,double tol,int l_check)
 {
   //  exit(0);
     fprintf(stderr,"print msg mapped_only: %d\n",mapped_only);
     htsFormat *dingding5 =(htsFormat*) calloc(1,sizeof(htsFormat));
     htsFormat *dingding6 =(htsFormat*) calloc(1,sizeof(htsFormat));
 
-    char reconstructedRef[512];
+    char reconstructed_ref[512];
     char myread[512];
     char myrefe[512];
     char yourread[512];
@@ -912,15 +912,15 @@ bam_hdr_t* calc_pp_pmd_prob(char *refName,char *ifname, char* ofname, int mapped
     }
     //queue_t *queue1 = init_queue_t(nreads_per_pos);
     //queue_t *queue = init_queue_t(nreads_per_pos);
-    char refeBase, readBase;
+    char refe_base, read_base;
     //code below only relevant if using cram files
-    if(refName!=NULL){
-        char *ref =(char*) malloc(10 + strlen(refName) + 1);
-        snprintf(ref,10 + strlen(refName) + 1, "reference=%s", refName);
+    if(ref_name!=NULL){
+        char *ref =(char*) malloc(10 + strlen(ref_name) + 1);
+        snprintf(ref,10 + strlen(ref_name) + 1, "reference=%s", ref_name);
         hts_opt_add((hts_opt **)&dingding5->specific,ref);
         free(ref);
     }
-    if(strstr(ifname,".cram")!=NULL && refName==NULL){
+    if(strstr(ifname,".cram")!=NULL && ref_name==NULL){
         fprintf(stderr,"\t-> cram file requires reference with -T FILE.fa \n");
         exit(0);
     }
@@ -936,7 +936,7 @@ bam_hdr_t* calc_pp_pmd_prob(char *refName,char *ifname, char* ofname, int mapped
     bam1_t *b = bam_init1();
         
     int ret;
-    int refId=-1;
+    int ref_id=-1;
     
     while(((ret=sam_read1(in,hdr,b)))>0) {
       if(mapped_only!=0){
@@ -957,20 +957,20 @@ bam_hdr_t* calc_pp_pmd_prob(char *refName,char *ifname, char* ofname, int mapped
 	continue;
 
 
-      if(refId==-1||refId!=b->core.tid){
-	refId=b->core.tid;
-	fprintf(stderr,"\t-> Now at Chromosome: %s\n",hdr->target_name[refId]);
+      if(ref_id==-1||ref_id!=b->core.tid){
+	ref_id=b->core.tid;
+	fprintf(stderr,"\t-> Now at Chromosome: %s\n",hdr->target_name[ref_id]);
       }
 
       //then we simply write it to the output
-      memset(reconstructedRef,0,512);
+      memset(reconstructed_ref,0,512);
       memset(myread,'N',512);
       memset(myrefe,'N',512);
       
       if (seq_ref != NULL){
 	wrapperwithref(b,hdr,myread,myrefe,seq_ref);
       }else{
-	reconstructRefWithPosHTS(b,mypair,reconstructedRef);
+	reconstructRefWithPosHTS(b,mypair,reconstructed_ref);
 	wrapper(b,mypair.first->s,mypair.second,0,0,NULL,NULL,1,myread,myrefe);
       }
       
@@ -984,41 +984,41 @@ bam_hdr_t* calc_pp_pmd_prob(char *refName,char *ifname, char* ofname, int mapped
 	}
 
 	for (int cycle=0;cycle<b->core.l_qseq;cycle++){
-	  refeBase = refToChar[(unsigned char)myrefe[cycle]];
-	  readBase = refToChar[(unsigned char)myread[cycle]];
+	  refe_base = refToChar[(unsigned char)myrefe[cycle]];
+	  read_base = refToChar[(unsigned char)myread[cycle]];
 	  int dist5p=cycle;
 	  //cout<<"flag "<<b->core.flag<<"\n";
 	  if( bam_is_rev(b) ){
 	    // cout<<"rev "<<"\t";
-	    refeBase=com[(int)refeBase];
-	    readBase=com[(int)readBase];
+	    refe_base=com[(int)refe_base];
+	    read_base=com[(int)read_base];
 	    //dist5p=int(al.QueryBases.size())-1-i;
 	    dist5p=int(b->core.l_qseq)-1-cycle;
 	  }
-	  yourread[dist5p] = readBase;
-	  yourrefe[dist5p] = refeBase;
+	  yourread[dist5p] = read_base;
+	  yourrefe[dist5p] = refe_base;
 	  yourqual[dist5p] = bam_get_qual(b)[cycle];
 	}
         
 	
-	double PostAncProb1 = AncProb(yourrefe, yourread, b->core.l_qseq, lambda, delta, delta_s, nv, yourqual, model ,eps, anc_mu, anc_si, mod_mu, mod_si, 0, len_limit, len_min,Tol,l_check);
-	double PostAncProb2 = 0;
+	double post_anc_prob1 = anc_prob(yourrefe, yourread, b->core.l_qseq, lambda, delta, delta_s, nv, yourqual, model ,eps, anc_mu, anc_si, mod_mu, mod_si, 0, len_limit, len_min,tol,l_check);
+	double post_anc_prob2 = 0;
 	
 	if (isrecal==1) {
-	  PostAncProb2 = AncProb(yourrefe, yourread, b->core.l_qseq, lambda, delta, delta_s, nv, yourqual, model ,eps, anc_mu, anc_si, mod_mu, mod_si, 1, len_limit, len_min,Tol,l_check);
+	  post_anc_prob2 = anc_prob(yourrefe, yourread, b->core.l_qseq, lambda, delta, delta_s, nv, yourqual, model ,eps, anc_mu, anc_si, mod_mu, mod_si, 1, len_limit, len_min,tol,l_check);
 	}
 	
-	double PostPMDProb = PMDProb(yourrefe, yourread, b->core.l_qseq, lambda, delta, delta_s, nv, yourqual, model,Tol,l_check);
+	double post_pmd_prob = pmd_prob(yourrefe, yourread, b->core.l_qseq, lambda, delta, delta_s, nv, yourqual, model,tol,l_check);
 	//cout << "length 0" << " " << b->core.l_qseq << "\n";
 
 	//Bam output is the bam file orientation
 	if (isrecal==1){
-	  bam_aux_update_float(b,"AO",PostAncProb1);
-	  bam_aux_update_float(b,"AN",PostAncProb2);
+	  bam_aux_update_float(b,"AO",post_anc_prob1);
+	  bam_aux_update_float(b,"AN",post_anc_prob2);
 	}else{
-	  bam_aux_update_float(b,"AN",PostAncProb1);
+	  bam_aux_update_float(b,"AN",post_anc_prob1);
 	}
-	bam_aux_update_float(b,"PD",PostPMDProb);
+	bam_aux_update_float(b,"PD",post_pmd_prob);
 	
 	assert(sam_write1(out, hdr, b)>=0);
       }
