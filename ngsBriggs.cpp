@@ -47,9 +47,9 @@ int main(int argc, char **argv){
   double* Bin_Frag_len = new double[STRLENS];
   double* Bin_Frag_freq = new double[STRLENS];
   
-  argStruct *mypars = NULL;
+  arg_struct *mypars = NULL;
    if(argc==1||(argc==2&&(strcasecmp(argv[1],"--help")==0||strcasecmp(argv[1],"-h")==0))){
-     helppage(stderr);
+     help_page(stderr);
      return 0;
    }
    if(argc==2&&(strcasecmp(argv[1],"--version")==0||strcasecmp(argv[1],"-v")==0)){
@@ -560,7 +560,7 @@ int main(int argc, char **argv){
     free(scaleGA);
     free(mm5p);
     free(mm3p);
-    argStruct_destroy(mypars);
+    arg_struct_destroy(mypars);
 
     // check deallocation of my_tsk_struct values
     delete [] my_tsk_struct;

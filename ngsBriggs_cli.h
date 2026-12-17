@@ -1,6 +1,6 @@
 #ifndef NGSBRIGGSCLI_H
 #define NGSBRIGGSCLI_H
-int helppage(FILE *fp);
+int help_page(FILE *fp);
 typedef struct{
   //filenames
   char *hts; // bam/cram/sam input to count the mismatch table for inference
@@ -21,7 +21,7 @@ typedef struct{
   int nthread;
   char *bdamage; // length distribution file, mass probability distribution, not the cdf
   char *rlens; // length distribution file, mass probability distribution, not the cdf
-}argStruct;
-argStruct *pars_briggs(int argc,char ** argv);
-void argStruct_destroy(argStruct *mypars);
+}arg_struct;
+arg_struct *pars_briggs(int argc,char ** argv);
+void arg_struct_destroy(arg_struct *mypars);
 #endif

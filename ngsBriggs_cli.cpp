@@ -5,7 +5,7 @@
 #include "ngsBriggs_cli.h"
 #include "version.h"
 
-int helppage(FILE *fp){
+int help_page(FILE *fp){
     fprintf(fp,"ngsBriggs version %s: %s\n\n",NGSBRIGGS_RELEASE,NGSBRIGGS_VERSION);
     fprintf(fp,"\t-> ./ngsbriggs -bam -tab -ref -len -bdamage -rlens -ibam -iref -obam -otab -oinf -olen -model -eps -isrecal -nthread\n");
     fprintf(fp,"\t-> -bam: The bam file for inference;\n");
@@ -34,8 +34,8 @@ int helppage(FILE *fp){
 }
 
 
-argStruct *pars_briggs(int argc,char ** argv){
-    argStruct *pars = new argStruct;
+arg_struct *pars_briggs(int argc,char ** argv){
+    arg_struct *pars = new arg_struct;
 
     pars->hts = NULL;
     pars->tab = NULL;
@@ -129,7 +129,7 @@ argStruct *pars_briggs(int argc,char ** argv){
     return pars;
 }
 
-void argStruct_destroy(argStruct *pars){
+void arg_struct_destroy(arg_struct *pars){
     free(pars->hts);
     free(pars->tab);
     free(pars->ref);
