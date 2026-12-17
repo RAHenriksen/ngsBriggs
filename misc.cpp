@@ -4,6 +4,7 @@
 #include <cassert>
 #include <cmath>
 #include <ctime>
+#include <vector>
 #include <zlib.h>
 
 #include <htslib/hts.h>
@@ -133,7 +134,8 @@ void FragArrayReader(int len_limit, int& number, int*& Length, double *& Freq, c
     int m = 0;
     double Sumf = 0;
     gzFile gz = Z_NULL;
-    char buf[STRLENS];
+    std::vector<char> bufv(STRLENS);
+    char *buf = bufv.data();
     
     gz = gzopen(filename, "r");
     assert(gz!=Z_NULL);
@@ -172,7 +174,8 @@ void parse_tabledata(const char* filename,double** Table,int STRLENS){
     int i = 0;
     //double Sumf = 0;
     gzFile gz = Z_NULL;
-    char buf[STRLENS];
+    std::vector<char> bufv(STRLENS);
+    char *buf = bufv.data();
     
     gz = gzopen(filename, "r");
     assert(gz!=Z_NULL);

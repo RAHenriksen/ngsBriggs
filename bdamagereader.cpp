@@ -79,7 +79,7 @@ void removeCounts(int*& rlen, double*& count, int& rlen_length, int& count_lengt
 }
 
 void FragArrayReaderRlen(int len_limit,int &no_val,int*& rlen, double*& count,const char* filename) {
-    int STRLENS = 4096;
+    const int STRLENS = 4096;
 
 
     char line[STRLENS];

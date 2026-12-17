@@ -4,6 +4,7 @@
 #include <cassert>
 
 #include <pthread.h>
+#include <vector>
 
 #include "misc.h"
 #include "recalibration.h"
@@ -188,7 +189,7 @@ double like_master(const double *xs,const void *ptr){
             ts[i].x[ii] = xs[ii];
     //fprintf(stderr,"mu_anc\tsig_anc\tmu_mod\tsig_mod\n");
     //fprintf(stderr,"%f\t%f\t%f\t%f\n",xs[0],xs[1],xs[2],xs[3]);
-    pthread_t thd[ts->nthreads];
+    std::vector<pthread_t> thd(ts->nthreads);
     for(int i=0;i<ts->nthreads;i++){
         int rc = pthread_create(&thd[i],NULL,tsk_all_loglike_recalibration_slave,(void*) &ts[i]);
         if(rc)
@@ -215,7 +216,7 @@ void like_grad_master(const double *xs,double *y,const void *ptr){
     for(int i=0;i<ts->nthreads;i++)
         for(int ii=0;ii<4;ii++)
             ts[i].x[ii] = xs[ii];
-    pthread_t thd[ts->nthreads];
+    std::vector<pthread_t> thd(ts->nthreads);
     for(int i=0;i<ts->nthreads;i++){
         //int rc = pthread_create(&thd[i],NULL,tsk_All_loglike_recalibration_slave,(void*) i);
         int rc = pthread_create(&thd[i],NULL,tsk_all_loglike_recalibration_grad_slave,(void*) &ts[i]);
@@ -246,7 +247,7 @@ void like_hess_master(const double *xs,double **y,tsk_struct my_tsk_struct[]){
     for(int i=0;i<nThreads;i++)
         for(int ii=0;ii<4;ii++)
             my_tsk_struct[i].x[ii] = xs[ii];
-    pthread_t thd[nThreads];
+    std::vector<pthread_t> thd(nThreads);
     for(int i=0;i<nThreads;i++){
         //int rc = pthread_create(&thd[i],NULL,tsk_All_loglike_recalibration_slave,(void*) i);
         int rc = pthread_create(&thd[i],NULL,tsk_all_loglike_recalibration_hess_slave,(void*) &my_tsk_struct[i]);
