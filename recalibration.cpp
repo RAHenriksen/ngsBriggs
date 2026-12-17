@@ -72,7 +72,6 @@ void tsk_loglike_recalibration_grad(const double *x, double *y, double **mat,int
     y[1] = 0;
     y[2] = 0;
     y[3] = 0;
-    double ll = 0;
   
     double x_max1 = ((double)len_limit-1+0.5-anc_mu)/anc_si;
     double x_min1 = ((double)len_min-0.5-anc_mu)/anc_si;
@@ -184,13 +183,13 @@ double like_master(const double *xs,const void *ptr){
   fprintf(stderr,"[%s] like_master: (%f,%f,%f,%f) \n",__FUNCTION__,xs[0],xs[1],xs[2],xs[3]);
   //  fprintf(stderr,"[%s] like_master\n",__FUNCTION__);
   tsk_struct *ts = (tsk_struct*) ptr;
-  for(int i=0;i<ts->nthreads;i++)
-    for(int ii=0;ii<4;ii++)
-      ts[i].x[ii] = xs[ii];
+    for(int i=0;i<ts->nthreads;i++)
+        for(int ii=0;ii<4;ii++)
+            ts[i].x[ii] = xs[ii];
     //fprintf(stderr,"mu_anc\tsig_anc\tmu_mod\tsig_mod\n");
     //fprintf(stderr,"%f\t%f\t%f\t%f\n",xs[0],xs[1],xs[2],xs[3]);
     pthread_t thd[ts->nthreads];
-    for(size_t i=0;i<ts->nthreads;i++){
+    for(int i=0;i<ts->nthreads;i++){
         int rc = pthread_create(&thd[i],NULL,tsk_all_loglike_recalibration_slave,(void*) &ts[i]);
         if(rc)
             fprintf(stderr,"Error creating thread\n");
@@ -217,7 +216,7 @@ void like_grad_master(const double *xs,double *y,const void *ptr){
         for(int ii=0;ii<4;ii++)
             ts[i].x[ii] = xs[ii];
     pthread_t thd[ts->nthreads];
-    for(size_t i=0;i<ts->nthreads;i++){
+    for(int i=0;i<ts->nthreads;i++){
         //int rc = pthread_create(&thd[i],NULL,tsk_All_loglike_recalibration_slave,(void*) i);
         int rc = pthread_create(&thd[i],NULL,tsk_all_loglike_recalibration_grad_slave,(void*) &ts[i]);
         if(rc)
@@ -248,7 +247,7 @@ void like_hess_master(const double *xs,double **y,tsk_struct my_tsk_struct[]){
         for(int ii=0;ii<4;ii++)
             my_tsk_struct[i].x[ii] = xs[ii];
     pthread_t thd[nThreads];
-    for(size_t i=0;i<nThreads;i++){
+    for(int i=0;i<nThreads;i++){
         //int rc = pthread_create(&thd[i],NULL,tsk_All_loglike_recalibration_slave,(void*) i);
         int rc = pthread_create(&thd[i],NULL,tsk_all_loglike_recalibration_hess_slave,(void*) &my_tsk_struct[i]);
         if(rc)

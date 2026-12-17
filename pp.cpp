@@ -816,7 +816,7 @@ double NoPMDGivenAnc_nb(char reffrag[], char frag[], int L, double lambda, doubl
 double AncProb(char reffrag[], char frag[], int L, double lambda, double delta, double delta_s, double nv, uint8_t seqError[], int model, double eps, double anc_mu, double anc_si, double mod_mu, double mod_si, int isrecal, int len_limit, int len_min,double Tol,int l_check){
   double l_err = ErrorLik(reffrag, frag,  L,  seqError,l_check); // Modern Likelihood/Only Sequencing-error Likelihood
     double prior_anc = 1-eps;
-    double post_anc;
+    double post_anc = 0;
     double l_anc_l = 1;
     double l_err_l = 1;
     if (isrecal == 1){
@@ -857,7 +857,7 @@ double PMDProb(char reffrag[], char frag[], int L, double lambda, double delta, 
   double l_err = ErrorLik(reffrag, frag,  L,  seqError,l_check); // Modern Likelihood/Only Sequencing-error Likelihood
     //double prior_pmd = 0.25+0.5*lambda/(1-pow(1-lambda,L-1))*(1-pow((1-lambda)*(1-delta_s/4)/(1-delta/4),L-1))/(1-(1-lambda)*(1-delta_s/4)/(1-delta/4))+0.25*pow(lambda,2)/pow(1-pow(1-lambda,L-1),2)*(1-pow((1-lambda)*(1-delta_s/4)/(1-delta/4),L-1))/pow(1-(1-lambda)*(1-delta_s/4)/(1-delta/4),2)-0.25*pow(lambda,2)/pow(1-pow(1-lambda,L-1),2)*(L-1)*pow((1-lambda)*(1-delta_s/4)/(1-delta/4),L-1)/(1-(1-lambda)*(1-delta_s/4)/(1-delta/4));
     //prior_pmd = 1 - prior_pmd * pow(1-delta,L)/(0.75+0.25*(1-pow(1-lambda,L-1)-(L-1)*lambda*pow(1-lambda,L-1))/pow(1-pow(1-lambda,L-1),2));
-    double post_pmd;
+    double post_pmd = 0;
     if (model==0){
       double l_anc_b = PMDLik_b(reffrag, frag, L, lambda, delta, delta_s, nv, seqError,Tol,l_check);
       double np_pmd_anc_b = NoPMDGivenAnc_b(reffrag, frag, L, lambda, delta, delta_s, nv,Tol,l_check);
@@ -878,7 +878,6 @@ double PMDProb(char reffrag[], char frag[], int L, double lambda, double delta, 
 bam_hdr_t* calc_pp_pmd_prob(char *refName,char *ifname, char* ofname, int mapped_only,int se_only, int mapq, faidx_t *seq_ref, int len_limit, int len_min, int model, double eps, double lambda, double delta, double delta_s, double nv, double anc_mu, double anc_si, double mod_mu, double mod_si, int isrecal, kstring_t *str_cli,double **deamRateCT,double **deamRateGA,double Tol,int l_check)
 {
   //  exit(0);
-  char nuc[6] = "ACGTN";
     fprintf(stderr,"print msg mapped_only: %d\n",mapped_only);
     htsFormat *dingding5 =(htsFormat*) calloc(1,sizeof(htsFormat));
     htsFormat *dingding6 =(htsFormat*) calloc(1,sizeof(htsFormat));
@@ -938,11 +937,7 @@ bam_hdr_t* calc_pp_pmd_prob(char *refName,char *ifname, char* ofname, int mapped
         
     int ret;
     int refId=-1;
-    double num = 0.0;
-    size_t max_site;
-    int nproc1 = 0;
     
-    uchar * indref = NULL;
     while(((ret=sam_read1(in,hdr,b)))>0) {
       if(mapped_only!=0){
 	if(b->core.flag&4)
@@ -961,7 +956,6 @@ bam_hdr_t* calc_pp_pmd_prob(char *refName,char *ifname, char* ofname, int mapped
       if(mapq!=-1 && b->core.qual<mapq)
 	continue;
 
-      nproc1++;
 
       if(refId==-1||refId!=b->core.tid){
 	refId=b->core.tid;
@@ -990,18 +984,16 @@ bam_hdr_t* calc_pp_pmd_prob(char *refName,char *ifname, char* ofname, int mapped
 	}
 
 	for (int cycle=0;cycle<b->core.l_qseq;cycle++){
-	  refeBase = refToChar[myrefe[cycle]];
-	  readBase = refToChar[myread[cycle]];
+	  refeBase = refToChar[(unsigned char)myrefe[cycle]];
+	  readBase = refToChar[(unsigned char)myread[cycle]];
 	  int dist5p=cycle;
-	  int dist3p=b->core.l_qseq-1-cycle;
 	  //cout<<"flag "<<b->core.flag<<"\n";
 	  if( bam_is_rev(b) ){
 	    // cout<<"rev "<<"\t";
-	    refeBase=com[refeBase];
-	    readBase=com[readBase];
+	    refeBase=com[(int)refeBase];
+	    readBase=com[(int)readBase];
 	    //dist5p=int(al.QueryBases.size())-1-i;
 	    dist5p=int(b->core.l_qseq)-1-cycle;
-	    dist3p=cycle;
 	  }
 	  yourread[dist5p] = readBase;
 	  yourrefe[dist5p] = refeBase;
@@ -1030,8 +1022,6 @@ bam_hdr_t* calc_pp_pmd_prob(char *refName,char *ifname, char* ofname, int mapped
 	
 	assert(sam_write1(out, hdr, b)>=0);
       }
-      num += 1.0; //number of intersected reads.
-      //cout<<"Number is "<<num<<"\n";
 
     }
     

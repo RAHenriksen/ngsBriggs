@@ -60,7 +60,7 @@ void wrapper(const bam1_t *b,const char * reconstructedReference,const std::vect
 
 float **getmatrix(size_t x,size_t y){
   float **ret = new float*[x];
-  for(int i=0;i<x;i++){
+  for(size_t i=0;i<x;i++){
     ret[i] = new float[y];
     for(int j=0;j<16;j++)
       ret[i][j] = 0;
@@ -69,7 +69,7 @@ float **getmatrix(size_t x,size_t y){
 }
 
 void destroymatrix(float**d,size_t x){
-  for(int i=0;i<x;i++)
+  for(size_t i=0;i<x;i++)
     delete [] d[i];
   delete [] d;
 }
@@ -164,7 +164,7 @@ void mdString2Vector2(const uint8_t *md,std::vector<mdField> &toReturn){
     toadd.offset=0;
     toadd.bp='N';
 
-    while(strlen(mdFieldToParse) != i){
+    while(strlen(mdFieldToParse) != (size_t)i){
 	if(isdigit(mdFieldToParse[i])){
 	    toadd.offset=toadd.offset*10+mdFieldToParse[i]-'0';
 	}else{
@@ -280,7 +280,7 @@ void  reconstructRefWithPosHTS(const bam1_t   * b,std::pair< kstring_t *, std::v
 	}
     }
 
-    if(strlen(pp.first->s) != b->core.l_qseq){
+    if(strlen(pp.first->s) != (size_t)b->core.l_qseq){
       fprintf(stderr,"Could not recreate the sequence for read: %s pp.first->s: %s strlen():%lu\n",bam_get_qname(b),pp.first->s,strlen(pp.first->s));
       exit(1);
     }
@@ -330,25 +330,25 @@ inline void increaseCounters(const bam1_t *b,const char * reconstructedReference
 	    refeBase =  readBase;
 	}
 
-	refeBase = refToChar[refeBase];
-	readBase = refToChar[readBase];
+	refeBase = refToChar[(unsigned char)refeBase];
+	readBase = refToChar[(unsigned char)readBase];
 
 	if( refeBase!=4  && readBase!=4 ){
 	    int dist5p=i;
 	    int dist3p=b->core.l_qseq-1-i;
 	    
 	    if( bam_is_rev(b) ){
-		refeBase=com[refeBase];
-		readBase=com[readBase];
+		refeBase=com[(int)refeBase];
+		readBase=com[(int)readBase];
 		//dist5p=int(al.QueryBases.size())-1-i;
 		dist5p=int(b->core.l_qseq)-1-i;
 		dist3p=i;
 	    }
 
 	    if(dist5p<MAXLENGTH)
-	      mm5p[dist5p][toIndex[refeBase][readBase]] += incval;
+	      mm5p[dist5p][(int)toIndex[(int)refeBase][(int)readBase]] += incval;
 	    if(dist3p<MAXLENGTH)
-	      mm3p[dist3p][toIndex[refeBase][readBase]] += incval;
+	      mm3p[dist3p][(int)toIndex[(int)refeBase][(int)readBase]] += incval;
 	    
 	}
     }
@@ -408,7 +408,7 @@ void damage::write(char *fname,bam_hdr_t *hdr){
 	ksprintf(&kstr,"\t%f",it->second.mm3pF[l][i]);
     }
     ksprintf(&kstr,"\n");
-    assert(bgzf_write(fp,kstr.s,kstr.l)==kstr.l);
+    assert(bgzf_write(fp,kstr.s,kstr.l)==(ssize_t)kstr.l);
     kstr.l=0;
   }
   bgzf_close(fp);
@@ -789,7 +789,7 @@ void wrapperwithref(const bam1_t   * b,const bam_hdr_t  *hdr, char myread[512], 
     //std::cout<<"\n";
     int initialPositionControl=b->core.pos;
     
-    for (unsigned int k=0;k<(int)b->core.l_qseq;k++){
+    for (int k=0;k<b->core.l_qseq;k++){
         myread[k] = toupper(alphabetHTSLIB[ bam_seqi(bam_get_seq(b),k) ]);
     }
     
@@ -805,7 +805,7 @@ void wrapperwithref(const bam1_t   * b,const bam_hdr_t  *hdr, char myread[512], 
         }
         int chr_len = faidx_seq_len(seq_ref,hdr->target_name[b->core.tid]);
         char* data = faidx_fetch_seq(seq_ref, hdr->target_name[b->core.tid], start, end, &chr_len);
-        for (unsigned int k=0;k<end-start+1;k++){
+        for (int k=0;k<end-start+1;k++){
             myref[j] = toupper(data[k]);
             j++;
         }

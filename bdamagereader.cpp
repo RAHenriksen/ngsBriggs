@@ -85,8 +85,6 @@ void FragArrayReaderRlen(int len_limit,int &no_val,int*& rlen, double*& count,co
     char line[STRLENS];
     char *token;
     int line_number = 0; // Line number counter
-    int rlen_length = 0;
-    int count_length = 0;
     int n = 0;
     int m = 0;
     double count_sum = 0;

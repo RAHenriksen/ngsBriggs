@@ -199,8 +199,6 @@ int tabreader(char *tabname,int STRLENS,double** mm5p, double **mm3p,int ncycle)
         Table[i]=(double *) malloc(numcolumn*(sizeof(double)));
     }
     
-    clock_t t=clock();
-    time_t t2=time(NULL);
     
     if(tabname){
         //parse_tabledata(tabname, Table);
@@ -268,7 +266,6 @@ void CaldeamRate_b(double lambda, double delta, double delta_s, double nu, int l
                 p1_l += lambda*(1+lambda)*pow(1-lambda,r)*n*nu/(1+(L-2-r)*nu);
             }
             p1_l = p1_l/4;
-            double p2_l = 0;
             double p3_l = 1 - pow(1-lambda,n+1)/2-p1_l;
             double p4_l = pow(1-lambda,n+1)/2;
             
@@ -287,7 +284,6 @@ void CaldeamRate_b(double lambda, double delta, double delta_s, double nu, int l
             p1_r = p1_r/4;
             double p2_r = pow(1-lambda,n+1)/2;
             double p3_r = 1 - pow(1-lambda,n+1)/2-p1_r;
-            double p4_r = 0;
             deamRateCT[L-30][n] = (p3_l*delta+p4_l*delta_s);
             deamRateGA[L-30][n] = (p1_r*delta+p2_r*delta_s);
             deamRateCT[L-30][30-1-n] = (p3_r*delta);
@@ -316,7 +312,6 @@ void CaldeamRate_nb(double lambda, double delta, double delta_s, double nu, int 
                 p1_l += lambda*(1+lambda)*pow(1-lambda,r)*n*nu/(1+(L-2-r)*nu);
             }
             p1_l = p1_l/4;
-            double p2_l = 0;
             double p3_l = 1 - pow(1-lambda,n+1)/2-p1_l;
             double p4_l = pow(1-lambda,n+1)/2;
             
@@ -335,7 +330,6 @@ void CaldeamRate_nb(double lambda, double delta, double delta_s, double nu, int 
             p1_r = p1_r/4;
             double p2_r = pow(1-lambda,n+1)/2;
             double p3_r = 1 - pow(1-lambda,n+1)/2-p1_r;
-            double p4_r = 0;
             deamRateCT[L-30][n] = ((p1_r+p3_l)/2*delta+(p2_r+p4_l)/2*delta_s); //Lateral increments 1 for C to T (5') and G to A (3')
             deamRateCT[L-30][30-n-1] = (p1_l+p3_r)/2*delta; //Lateral increments 2 for C to T (3') and G to A (5')
             deamRateGA[L-30][n] = deamRateCT[L-30][n];
@@ -361,8 +355,8 @@ void parse_sequencingdata1(char *refName,char *fname, int mapped_only,int se_onl
     kstr->s=NULL;
     mypair.first = kstr;
     samFile *in=NULL;
-    char refeBase, temprefeBase1, refeBase1, refeBase2;
-    char readBase, tempreadBase1, readBase1, readBase2;
+    char refeBase;
+    char readBase;
     
     //code below only relevant if using cram files
     if(refName){
@@ -387,7 +381,6 @@ void parse_sequencingdata1(char *refName,char *fname, int mapped_only,int se_onl
     bam1_t *b = bam_init1();
     
     int ret;
-    int refId=-1;
 
     unsigned char * indref = NULL;
     double Frag_len_count[512];
@@ -395,7 +388,6 @@ void parse_sequencingdata1(char *refName,char *fname, int mapped_only,int se_onl
         Frag_len_count[j] = 0.0;
     }
     double num = 0.0;
-    size_t max_site;
     len_min = 512;
     while(((ret=sam_read1(in,hdr,b)))>0) {
         //if -m was used, discard unmapped reads
@@ -450,9 +442,8 @@ void parse_sequencingdata1(char *refName,char *fname, int mapped_only,int se_onl
             
             
             for (int cycle=0;cycle<b->core.l_qseq;cycle++){
-                refeBase = refToChar[myrefe[cycle]];
-                readBase = refToChar[myread[cycle]];
-                size_t pos = b->core.pos+cycle;
+                refeBase = refToChar[(unsigned char)myrefe[cycle]];
+                readBase = refToChar[(unsigned char)myread[cycle]];
                 //std::cout << max_site << "\n";
                 //if (pos<max_site){
                 //   std::cout<<pos<<" "<<max_site<<"\n";
@@ -463,16 +454,16 @@ void parse_sequencingdata1(char *refName,char *fname, int mapped_only,int se_onl
                     int dist3p=b->core.l_qseq-1-cycle;
                     if( bam_is_rev(b) ){
                         // std::cout<<"rev "<<"\t";
-                        refeBase=com[refeBase];
-                        readBase=com[readBase];
+                        refeBase=com[(int)refeBase];
+                        readBase=com[(int)readBase];
                         //dist5p=int(al.QueryBases.size())-1-i;
                         dist5p=int(b->core.l_qseq)-1-cycle;
                         dist3p=cycle;
                     }
                     if(dist5p<ncycle)
-                        mm5p[dist5p][toIndex[refeBase][readBase]] += 1.00;
+                        mm5p[dist5p][(int)toIndex[(int)refeBase][(int)readBase]] += 1.00;
                     if(dist3p<ncycle)
-                        mm3p[dist3p][toIndex[refeBase][readBase]] += 1.00;
+                        mm3p[dist3p][(int)toIndex[(int)refeBase][(int)readBase]] += 1.00;
                     temp = temp + 1;
                 }
             }

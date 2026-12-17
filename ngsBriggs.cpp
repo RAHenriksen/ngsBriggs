@@ -26,12 +26,12 @@ int main(int argc, char **argv){
   tsk_struct *my_tsk_struct = NULL;
   int MAXLENGTH = 15;
   double l_check = 15;
-  double** mm5p, **mm3p;
+  double** mm5p = NULL, **mm3p = NULL;
   double Tol = 1.0E-8; // Tolerance
   double **deamRateCT;
   double **deamRateGA;
   int number;
-  double *freqCT, *freqGA, *scaleCT, *scaleGA, *seqError;
+  double *freqCT = NULL, *freqGA = NULL, *scaleCT = NULL, *scaleGA = NULL, *seqError = NULL;
   double Contam_eps; //Contamination rate defined as the proportion of the number of the contaminated reads
 
   for(int i=0;i<255;i++){
@@ -66,7 +66,6 @@ int main(int argc, char **argv){
    
    my_tsk_struct = new tsk_struct[mypars->nthread];
     assert(mypars);
-    char* fname = mypars->hts;
     char* tabname = mypars->tab;
     const char* fastafile = mypars->ref;
     const char* lenname = mypars->len;
@@ -100,7 +99,7 @@ int main(int argc, char **argv){
     double max5=0;
     double max3=0;
     double maxall=0;
-    int len_min;
+    int len_min = 30; //only set from the reads with -bam; 30 is also the lower limit used there
     if(inference_type < 3){
         mm5p = (double**) malloc(MAXLENGTH * sizeof(double*));
         mm3p = (double**) malloc(MAXLENGTH * sizeof(double*));
@@ -183,7 +182,6 @@ int main(int argc, char **argv){
         std::map<int, mydataD> retmap = load_bdamage_full(bdamage,MAXLENGTH);
         fprintf(stderr, "\t-> loading bdamage file in %lu mismatch matrices read for %d base pairs\n", retmap.size(), MAXLENGTH);
         for (std::map<int, mydataD>::iterator it = retmap.begin(); it != retmap.end(); it++) {
-            int taxid = it->first;
             mydataD md = it->second;
             if (it->second.nreads == 0){
                 continue;
@@ -290,7 +288,7 @@ int main(int argc, char **argv){
     wo.seqError = seqError;
     wo.counter[0] = wo.counter[1] = 0;
     wo.ncycle = MAXLENGTH;//<- remember to fix
-    double withgrad = findmax_bfgs(3,invec1,(void *)&wo,naive_b_loglike,naive_b_loglike_grad,lbd,ubd,nbd,-1);
+    findmax_bfgs(3,invec1,(void *)&wo,naive_b_loglike,naive_b_loglike_grad,lbd,ubd,nbd,-1);
     
     double lbd1[4] = {1e-8,1e-8,1e-8,1e-8};
     double ubd1[4] = {1-1e-8,1-1e-8,1-1e-8,1-1e-8};
@@ -379,7 +377,7 @@ int main(int argc, char **argv){
             ksprintf(kstr,"%f\t%f\n",freqCT[2*MAXLENGTH-1-i],freqGA[i]);
         }
         //my_bgzf_write(fp,kstr->s,kstr->l);
-        assert(bgzf_write(fp,kstr->s,kstr->l)==kstr->l);
+        assert(bgzf_write(fp,kstr->s,kstr->l)==(ssize_t)kstr->l);
 
         kstr->l = 0;
         bgzf_close(fp);
@@ -404,7 +402,7 @@ int main(int argc, char **argv){
             ksprintf(kstr,"%f\t%f\n",Bin_Frag_len[k],Bin_Frag_freq[k]);
         }
         //my_bgzf_write(fp,kstr->s,kstr->l);
-        assert(bgzf_write(fp,kstr->s,kstr->l)==kstr->l);
+        assert(bgzf_write(fp,kstr->s,kstr->l)==(ssize_t)kstr->l);
         kstr->l = 0;
         bgzf_close(fp);
     }
@@ -424,7 +422,7 @@ int main(int argc, char **argv){
         ksprintf(kstr,"the inferred parameters are given as follows:\n");
         ksprintf(kstr,"lambda: %f (%f,%f), delta: %f (%f,%f), delta_s: %f (%f,%f), nu: %f (%f,%f), nfunctioncalls: %d ngradientcalls: %d, llh: %f.\n", invec2[0], invec2[0]-1.96*stdvec2[0], invec2[0]+1.96*stdvec2[0] , invec2[1], invec2[1]-1.96*stdvec2[1], invec2[1]+1.96*stdvec2[1], invec2[2], invec2[2]-1.96*stdvec2[2], invec2[2]+1.96*stdvec2[2], invec2[3], invec2[3]-1.96*stdvec2[3], invec2[3]+1.96*stdvec2[3], wo.counter[0],wo.counter[1], withgrad2);
 	//my_bgzf_write(fp,kstr->s,kstr->l);
-        assert(bgzf_write(fp,kstr->s,kstr->l)==kstr->l);
+        assert(bgzf_write(fp,kstr->s,kstr->l)==(ssize_t)kstr->l);
         kstr->l = 0;
         bgzf_close(fp);
     }
@@ -565,7 +563,7 @@ int main(int argc, char **argv){
     argStruct_destroy(mypars);
 
     // check deallocation of my_tsk_struct values
-    delete my_tsk_struct;
+    delete [] my_tsk_struct;
     return 0;
 }
 

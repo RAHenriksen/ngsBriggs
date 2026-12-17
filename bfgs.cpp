@@ -25,8 +25,8 @@ void Yanggradient (int n, const double x[], double f0,
 		   const double* lowbound, const double* upbound){
   
   int i,j;
-  double *x0=space, *x1=space+n, eh0, eh01, eh;
-  eh0=eh01=1.e-8;
+  double *x0=space, *x1=space+n, eh01, eh;
+  eh01=1.e-8;
   for (i=0;i<n;i++)  {
     for (j=0;j<n;j++)  
       x0[j]=x1[j]=x[j];
@@ -54,7 +54,6 @@ void getgradient(int npar, const double invec[],
   f0 = func(invec,dats);
   Yanggradient(npar, invec, f0, outvec,dats, func, space, lowbound, upbound);
   
- checkbounds:
   for (i=0; i<npar; i++) {
     if (invec[i] <= lowbound[i] && outvec[i] > 0.0)
       outvec[i] = 0.0;
@@ -183,7 +182,7 @@ typedef int ftnlen;
     //    integer s_cmp();
 
     /* Local variables */
-     integer lsnd, lsgo, lygo, l1, l2, l3, ld, lr, lt;
+     integer lsnd, lsgo, lygo, ld, lr, lt;
      //extern /* Subroutine */ //int mainlb_();
        int mainlb_(integer *n, integer *m, doublereal *x, doublereal *l, doublereal *u, integer *nbd, doublereal *f, doublereal *g, doublereal *factr, doublereal *pgtol, doublereal *ws, doublereal *wy, doublereal *sy, doublereal *ss, doublereal *yy, doublereal *wt, doublereal *wn, doublereal *snd, doublereal *z__, doublereal *r__, doublereal *d__, doublereal *t, doublereal *wa, doublereal *sg, doublereal *sgo, doublereal *yg, doublereal *ygo, integer *index, integer *iwhere, integer *indx2, char *task, integer *iprint, char *csave, logical *lsave, integer *isave, doublereal *dsave, ftnlen task_len, ftnlen csave_len);
 
@@ -407,9 +406,6 @@ typedef int ftnlen;
 	isave[19] = isave[18] + *m;
 	isave[20] = isave[19] + *m;
     }
-    l1 = isave[1];
-    l2 = isave[2];
-    l3 = isave[3];
     lws = isave[4];
     lwy = isave[5];
     lsy = isave[6];
@@ -490,46 +486,46 @@ iteration.\002)";*/
 
     /* Local variables */
      integer head;
-     doublereal fold;
-     integer nact;
+     doublereal fold = 0.;
+     integer nact = 0;
      doublereal ddum;
      //    extern doublereal ddot_();
 doublereal ddot_(integer *n, doublereal *dx, integer *incx, doublereal *dy, integer *incy);
      integer info;
      doublereal time;
-     integer nfgv, ifun, iter, nint;
+     integer nfgv, ifun = 0, iter, nint;
      char word[3];
      doublereal time1, time2;
-     integer i__, iback, k;
+     integer i__, iback = 0, k;
      //    extern /* Subroutine */ int dscal_();
 int dscal_(integer *n, doublereal *da, doublereal *dx, integer *incx);
-     doublereal gdold;
+     doublereal gdold = 0.;
      integer nfree;
      logical boxed;
-     integer itail;
+     integer itail = 0;
      doublereal theta;
      //    extern /* Subroutine */ int freev_(), dcopy_();
 int freev_(integer *n, integer *nfree, integer *index, integer *nenter, integer *ileave, integer *indx2, integer *iwhere, logical *wrk, logical *updatd, logical *cnstnd, integer *iprint, integer *iter);
 int dcopy_(integer *n, doublereal *dx, integer *incx, doublereal *dy, integer *incy);
-     doublereal dnorm;
+     doublereal dnorm = 0.;
      //    extern /* Subroutine */ int formk_();
 int formk_(integer *n, integer *nsub, integer *ind, integer *nenter, integer *ileave, integer *indx2, integer *iupdat, logical *updatd, doublereal *wn, doublereal *wn1, integer *m, doublereal *ws, doublereal *wy, doublereal *sy, doublereal *theta, integer *col, integer *head, integer *info);
-     integer nskip, iword;
+     integer nskip, iword = 0;
      //    extern /* Subroutine */ int formt_(), subsm_();
 int formt_(integer *m, doublereal *wt, doublereal *sy, doublereal *ss, integer *col, doublereal *theta, integer *info);
 
 int subsm_(integer *n, integer *m, integer *nsub, integer *ind, doublereal *l, doublereal *u, integer *nbd, doublereal *x, doublereal *d__, doublereal *ws, doublereal *wy, doublereal *theta, integer *col, integer *head, integer *iword, doublereal *wv, doublereal *wn, integer *iprint, integer *info);
-     doublereal xstep, stpmx;
+     doublereal xstep, stpmx = 0.;
      //     extern /* Subroutine */// int prn1lb_(), prn2lb_();// prn3lb_();
 int prn1lb_(integer *n, integer *m, doublereal *l, doublereal *u, doublereal *x, integer *iprint, integer *itfile, doublereal *epsmch);
 int prn2lb_(integer *n, doublereal *x, doublereal *f, doublereal *g, integer *iprint, integer *itfile, integer *iter, integer *nfgv, integer *nact, doublereal *sbgnrm, integer *nint, char *word, integer *iword, integer *iback, doublereal *stp, doublereal *xstep, ftnlen word_len);
 
 int prn3lb_(integer *n, doublereal *x, doublereal *f, char *task, integer *iprint, integer *info, integer *itfile, integer *iter, integer *nfgv, integer *nintol, integer *nskip, integer *nact, doublereal *sbgnrm, doublereal *time, integer *nint, char *word, integer *iback, doublereal *stp, doublereal *xstep, integer *k, doublereal *cachyt, doublereal *sbtime, doublereal *lnscht, ftnlen task_len, ftnlen word_len);
-     doublereal gd, dr, rr;
-     integer ileave;
+     doublereal gd = 0., dr, rr;
+     integer ileave = 0;
      extern /* Subroutine */// int errclb_();
 int errclb_(integer *n, integer *m, doublereal *factr, doublereal *l, doublereal *u, integer *nbd, char *task, integer *info, integer *k, ftnlen task_len);
-     integer itfile;
+     integer itfile = 0;
      doublereal cachyt, epsmch;
      logical updatd;
      doublereal sbtime;
@@ -539,8 +535,8 @@ int active_(integer *n, doublereal *l, doublereal *u, integer *nbd, doublereal *
      integer iupdat;
     extern doublereal dpmeps_();
      logical cnstnd;
-     doublereal sbgnrm;
-     integer nenter;
+     doublereal sbgnrm = 0.;
+     integer nenter = 0;
      doublereal lnscht;
      //    extern /* Subroutine */ int cauchy_(), cmprlb_(), lnsrlb_(), matupd_();
 int matupd_(integer *n, integer *m, doublereal *ws, doublereal *wy, doublereal *sy, doublereal *ss, doublereal *d__, doublereal *r__, integer *itail, integer *iupdat, integer *col, integer *head, doublereal *theta, doublereal *rr, doublereal *dr, doublereal *stp, doublereal *dtd);
@@ -550,11 +546,11 @@ int cauchy_(integer *n, doublereal *x, doublereal *l, doublereal *u, integer *nb
      integer nintol;
      //    extern /* Subroutine */ int projgr_();
 int projgr_(integer *n, doublereal *l, doublereal *u, integer *nbd, doublereal *x, doublereal *g, doublereal *sbgnrm);
-     doublereal dtd;
+     doublereal dtd = 0.;
      integer col;
      doublereal tol;
      logical wrk;
-     doublereal stp, cpu1, cpu2;
+     doublereal stp = 0., cpu1 = 0., cpu2;
 
     /* Fortran I/O blocks */
     /*     cilist io___62 = { 0, 6, 0, fmt_1002, 0 };
@@ -1610,9 +1606,9 @@ int dscal_(integer *n, doublereal *da, doublereal *dx, integer *incx);
      //    extern /* Subroutine */ int dcopy_(), daxpy_();
 int daxpy_(integer *n, doublereal *da, doublereal *dx, integer *incx, doublereal *dy, integer *incy);
 int dcopy_(integer *n, doublereal *dx, integer *incx, doublereal *dy, integer *incy);
-     doublereal f1, f2, dt, tj, tl;
+     doublereal f1, f2, dt, tj, tl = 0.;
      integer nbreak, ibkmin;
-     doublereal tu;
+     doublereal tu = 0.;
      //    extern /* Subroutine */ int hpsolb_();
 int hpsolb_(integer *n, doublereal *t, integer *iorder, integer *iheap);
      integer pointr;
@@ -4100,7 +4096,7 @@ OX\002)";
 int dtrsl_(doublereal *t, integer *ldt, integer *n, doublereal *b, integer *job, integer *info);
      integer m2;
      doublereal dk;
-     integer js, jy, pointr, ibd, col2;
+     integer js, jy, pointr, ibd = 0, col2;
 
     /* Fortran I/O blocks */
     /*     cilist io___232 = { 0, 6, 0, fmt_1001, 0 };

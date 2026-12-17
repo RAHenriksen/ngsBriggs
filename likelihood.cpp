@@ -90,7 +90,6 @@ double loglike_complex3_full_b(const double *x, double * freqCT, double * freqGA
                 p1_l += lambda*(1+lambda)*pow(1-lambda,r)*n*nu/(1+(L-2-r)*nu);
             }
             p1_l = p1_l/4;
-            double p2_l = 0;
             double p3_l = 1 - pow(1-lambda,n+1)/2-p1_l;
             double p4_l = pow(1-lambda,n+1)/2;
             
@@ -109,7 +108,6 @@ double loglike_complex3_full_b(const double *x, double * freqCT, double * freqGA
             p1_r = p1_r/4;
             double p2_r = pow(1-lambda,n+1)/2;
             double p3_r = 1 - pow(1-lambda,n+1)/2-p1_r;
-            double p4_r = 0;
             freqCT1 += (p3_l*delta+p4_l*delta_s)*f;
             freqGA1 += (p1_r*delta+p2_r*delta_s)*f;
             freqCT2 += (p3_r*delta)*f;
@@ -174,7 +172,6 @@ double loglike_complex3_full_nb(const double *x, double * freqCT, double * freqG
                 p1_l += lambda*(1+lambda)*pow(1-lambda,r)*n*nu/(1+(L-2-r)*nu);
             }
             p1_l = p1_l/4;
-            double p2_l = 0;
             double p3_l = 1 - pow(1-lambda,n+1)/2-p1_l;
             double p4_l = pow(1-lambda,n+1)/2;
             
@@ -193,7 +190,6 @@ double loglike_complex3_full_nb(const double *x, double * freqCT, double * freqG
             p1_r = p1_r/4;
             double p2_r = pow(1-lambda,n+1)/2;
             double p3_r = 1 - pow(1-lambda,n+1)/2-p1_r;
-            double p4_r = 0;
             double dd1 = ((p1_r+p3_l)/2*delta+(p2_r+p4_l)/2*delta_s)*f; //Lateral increments 1 for C to T (5') and G to A (3')
             double dd2 = (p1_l+p3_r)/2*delta*f; //Lateral increments 2 for C to T (3') and G to A (5')
             //freqCT1 += (p3_l*delta+p4_l*delta_s)*f;
@@ -297,9 +293,6 @@ void loglike_complex3_grad_full_b(const double *x,double *y, double * freqCT, do
             p1_l = p1_l/4;
             p1_l_lambda = p1_l_lambda/4;
             p1_l_nv = p1_l_nv/4;
-            double p2_l = 0;
-            double p2_l_lambda = 0;
-            double p2_l_nv = 0;
             double p3_l = 1 - pow(1-lambda,n+1)/2-p1_l;
             double p3_l_lambda = (n+1)*pow(1-lambda,n)/2-p1_l_lambda;
             double p3_l_nv = -p1_l_nv;
@@ -336,9 +329,6 @@ void loglike_complex3_grad_full_b(const double *x,double *y, double * freqCT, do
             double p3_r = 1 - pow(1-lambda,n+1)/2-p1_r;
             double p3_r_lambda = (n+1)*pow(1-lambda,n)/2-p1_r_lambda;
             double p3_r_nv = -p1_r_nv;
-            double p4_r = 0;
-            double p4_r_lambda = 0;
-            double p4_r_nv = 0; // cout<<p1_l<<" "<<p2_l<<" "<<p3_l<<" "<<p4_l<<"\n";   cout<<p1_r<<" "<<p2_r<<" "<<p3_r<<" "<<p4_r<<"\n";
             pf3_l += p3_l*f;
             pf4_l += p4_l*f;
             pf1_r += p1_r*f;
@@ -483,9 +473,6 @@ void loglike_complex3_grad_full_nb(const double *x,double *y, double * freqCT, d
             p1_l = p1_l/4;
             p1_l_lambda = p1_l_lambda/4;
             p1_l_nv = p1_l_nv/4;
-            double p2_l = 0;
-            double p2_l_lambda = 0;
-            double p2_l_nv = 0;
             double p3_l = 1 - pow(1-lambda,n+1)/2-p1_l;
             double p3_l_lambda = (n+1)*pow(1-lambda,n)/2-p1_l_lambda;
             double p3_l_nv = -p1_l_nv;
@@ -522,9 +509,6 @@ void loglike_complex3_grad_full_nb(const double *x,double *y, double * freqCT, d
             double p3_r = 1 - pow(1-lambda,n+1)/2-p1_r;
             double p3_r_lambda = (n+1)*pow(1-lambda,n)/2-p1_r_lambda;
             double p3_r_nv = -p1_r_nv;
-            double p4_r = 0;
-            double p4_r_lambda = 0;
-            double p4_r_nv = 0; // cout<<p1_l<<" "<<p2_l<<" "<<p3_l<<" "<<p4_l<<"\n";   cout<<p1_r<<" "<<p2_r<<" "<<p3_r<<" "<<p4_r<<"\n";
             pf3_l += p3_l*f;
             pf4_l += p4_l*f;
             pf1_r += p1_r*f;
@@ -720,12 +704,6 @@ void loglike_complex3_hessian_full_b(const double *x, double ** z, double * freq
             p1_l_lambda2 = p1_l_lambda2/4;
             p1_l_lambda_nv = p1_l_lambda_nv/4;
             p1_l_nv2 = p1_l_nv2/4;
-            double p2_l = 0;
-            double p2_l_lambda = 0;
-            double p2_l_nv = 0;
-            double p2_l_lambda2 = 0;
-            double p2_l_lambda_nv = 0;
-            double p2_l_nv2 = 0;
             double p3_l = 1 - pow(1-lambda,n+1)/2-p1_l;
             double p3_l_lambda = (n+1)*pow(1-lambda,n)/2-p1_l_lambda;
             double p3_l_nv = -p1_l_nv;
@@ -789,12 +767,6 @@ void loglike_complex3_hessian_full_b(const double *x, double ** z, double * freq
             double p3_r_lambda2 = -(n+1)*n*pow(1-lambda,n-1)/2-p1_r_lambda2;
             double p3_r_lambda_nv = -p1_r_lambda_nv;
             double p3_r_nv2 = -p1_r_nv2;
-            double p4_r = 0;
-            double p4_r_lambda = 0;
-            double p4_r_nv = 0;
-            double p4_r_lambda2 = 0;
-            double p4_r_lambda_nv = 0;
-            double p4_r_nv2 = 0;
             //        cout<<p1_l<<" "<<p2_l<<" "<<p3_l<<" "<<p4_l<<"\n";
             //        cout<<p1_r<<" "<<p2_r<<" "<<p3_r<<" "<<p4_r<<"\n";
             freqCT1 += (p3_l*delta+p4_l*delta_s)*f;
@@ -1066,12 +1038,6 @@ void loglike_complex3_hessian_full_nb(const double *x, double ** z, double * fre
             p1_l_lambda2 = p1_l_lambda2/4;
             p1_l_lambda_nv = p1_l_lambda_nv/4;
             p1_l_nv2 = p1_l_nv2/4;
-            double p2_l = 0;
-            double p2_l_lambda = 0;
-            double p2_l_nv = 0;
-            double p2_l_lambda2 = 0;
-            double p2_l_lambda_nv = 0;
-            double p2_l_nv2 = 0;
             double p3_l = 1 - pow(1-lambda,n+1)/2-p1_l;
             double p3_l_lambda = (n+1)*pow(1-lambda,n)/2-p1_l_lambda;
             double p3_l_nv = -p1_l_nv;
@@ -1135,12 +1101,6 @@ void loglike_complex3_hessian_full_nb(const double *x, double ** z, double * fre
             double p3_r_lambda2 = -(n+1)*n*pow(1-lambda,n-1)/2-p1_r_lambda2;
             double p3_r_lambda_nv = -p1_r_lambda_nv;
             double p3_r_nv2 = -p1_r_nv2;
-            double p4_r = 0;
-            double p4_r_lambda = 0;
-            double p4_r_nv = 0;
-            double p4_r_lambda2 = 0;
-            double p4_r_lambda_nv = 0;
-            double p4_r_nv2 = 0;
             //        cout<<p1_l<<" "<<p2_l<<" "<<p3_l<<" "<<p4_l<<"\n";
             //        cout<<p1_r<<" "<<p2_r<<" "<<p3_r<<" "<<p4_r<<"\n";
             double dd1 = ((p1_r+p3_l)/2*delta+(p2_r+p4_l)/2*delta_s)*f;

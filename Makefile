@@ -73,7 +73,7 @@ HTSLIB_BRANCH = develop
 
 
 #modied from htslib makefile
-FLAGS = -O3 
+FLAGS = -O3 -Wall
 CPPFLAGS := $(filter-out -DNDEBUG,$(CPPFLAGS))
 FLAGS2 = $(CPPFLAGS) $(FLAGS) $(LDFLAGS)
 

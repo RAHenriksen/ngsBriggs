@@ -49,22 +49,19 @@ double **read_all_reads(samFile *in,sam_hdr_t *hdr,faidx_t *seq_ref,int len_limi
       }
       
       for (int cycle=0;cycle<b->core.l_qseq;cycle++){
-	refeBase = refToChar[myrefe[cycle]];
-	readBase = refToChar[myread[cycle]];
+	refeBase = refToChar[(unsigned char)myrefe[cycle]];
+	readBase = refToChar[(unsigned char)myread[cycle]];
 	if(0&&cycle<8){
 	  fprintf(stderr,"raw %c %c raw2 %c %c int %d %d\n",myrefe[cycle],myread[cycle],refeBase,readBase ,(int)refeBase,(int)readBase );
 	}
-	size_t pos = b->core.pos+cycle;
         
 	//if(refeBase!=4 && readBase!=4) {
 	int dist5p=cycle;
-	int dist3p=b->core.l_qseq-1-cycle;
 	if( bam_is_rev(b) ){
 	  //	    fprintf(stderr,"comp:\n");
-	  refeBase=com[refeBase];
-	  readBase=com[readBase];
+	  refeBase=com[(int)refeBase];
+	  readBase=com[(int)readBase];
 	  dist5p=int(b->core.l_qseq)-1-cycle;
-	  dist3p=cycle;
 	}
 	yourread[dist5p] = readBase;
 	yourrefe[dist5p] = refeBase;
