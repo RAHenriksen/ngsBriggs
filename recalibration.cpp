@@ -125,8 +125,8 @@ void tsk_loglike_recalibration_hess(const double *x, double **y, double **mat,in
     double anc_si = x[1];
     double mod_mu = x[2];
     double mod_si = x[3];
-    for(int i=0; i<3; i++){
-        for(int j=0; j<3; j++){
+    for(int i=0; i<4; i++){
+        for(int j=0; j<4; j++){
             y[i][j] = 0;
         }
     }

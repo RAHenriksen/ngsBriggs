@@ -111,6 +111,22 @@ for r in 0 1; do
     fi
 done
 
+# 5. Read length recalibration parameters and their confidence intervals.
+#    Run with 1 thread and with $NTHREAD threads: the results must not depend on it.
+#    nan is printed as "-nan" by glibc and "nan" by macOS, so normalise it.
+recal_params() { # name
+    awk -v n="$1" '$0 == "== " n || index($0, "== " n ":") == 1 {f=1; next} /^== /{f=0} f' "$LOG" |
+        grep '^mu_anc' | sed 's/-nan/nan/g' >"$OUT/$1.txt"
+}
+for t in $(printf "%s\n" 1 "$NTHREAD" | sort -un); do
+    name=recal_params_t$t
+    if run $name $BIN -bam $DATA/${PREFIX}_eps10.sorted.MD.coord.bam -model nb -eps 0.1 \
+            -ibam $DATA/${PREFIX}_eps10.sorted.MD.coord.bam -obam "$OUT/$name.bam" -isrecal 1 -nthread "$t"; then
+        recal_params $name
+        check $name $EXP/recal_params.txt "$OUT/$name.txt"
+    fi
+done
+
 echo
 echo "$PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]
