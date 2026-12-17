@@ -16,9 +16,10 @@ endif
 ifdef HTSSRC
 
 #if hts source is set to systemwide
+#the shared libhts brings its own dependencies (curl, bz2, lzma, crypto, ...)
 ifeq ($(HTSSRC),systemwide)
 $(info HTSSRC set to systemwide; assuming systemwide installation)
-LIBS += -lhts
+LIBS = -lhts -lz -lm -lpthread
 
 else
 
@@ -99,7 +100,7 @@ INSTALL_PROGRAM = $(INSTALL) -m0755
 
 PROGRAMS = ngsbriggs
 
-all: $(PROGRAMS) misc
+all: $(PROGRAMS)
 
 #version, first one found of:
 # 1) git checkout: git describe, e.g. v0.0.1 on a tag, v0.0.1-3-gabc1234(-dirty) after it
@@ -123,7 +124,7 @@ version.h:
 	echo '#define NGSBRIGGS_RELEASE "$(PACKAGE_RELEASE)"' > $@
 	echo '#define NGSBRIGGS_VERSION "$(PACKAGE_VERSION)"' >> $@
 
-.PHONY: all clean install install-all install-misc misc test
+.PHONY: all clean install test
 
 -include $(OBJ:.o=.d)
 
@@ -163,5 +164,3 @@ force:
 install: all
 	$(INSTALL_DIR) $(DESTDIR)$(bindir)
 	$(INSTALL_PROGRAM) $(PROGRAMS) $(DESTDIR)$(bindir)
-
-install-all: install install-misc
