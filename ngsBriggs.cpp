@@ -27,25 +27,25 @@ int main(int argc, char **argv){
   int MAXLENGTH = 15;
   double l_check = 15;
   double** mm5p = NULL, **mm3p = NULL;
-  double Tol = 1.0E-8; // Tolerance
+  double tol = 1.0E-8; // Tolerance
   double **deamRateCT;
   double **deamRateGA;
   int number;
-  double *freqCT = NULL, *freqGA = NULL, *scaleCT = NULL, *scaleGA = NULL, *seqError = NULL;
-  double Contam_eps; //Contamination rate defined as the proportion of the number of the contaminated reads
+  double *freq_ct = NULL, *freq_ga = NULL, *scale_ct = NULL, *scale_ga = NULL, *seq_error = NULL;
+  double contam_eps; //Contamination rate defined as the proportion of the number of the contaminated reads
 
   for(int i=0;i<255;i++){
     double di = i;
-    PhredError[i] = pow(10,-di/10.0);
-    PhredErrorAThird[i] = PhredError[i]/3.0;
+    phred_error[i] = pow(10,-di/10.0);
+    phred_error_a_third[i] = phred_error[i]/3.0;
   }
 
   int STRLENS = 4096;
   int* Frag_len = new int[STRLENS];
   double* Frag_freq = new double[STRLENS];
-  int BinNum = -1;
-  double* Bin_Frag_len = new double[STRLENS];
-  double* Bin_Frag_freq = new double[STRLENS];
+  int bin_num = -1;
+  double* bin_frag_len = new double[STRLENS];
+  double* bin_frag_freq = new double[STRLENS];
   
   arg_struct *mypars = NULL;
    if(argc==1||(argc==2&&(strcasecmp(argv[1],"--help")==0||strcasecmp(argv[1],"-h")==0))){
@@ -70,7 +70,7 @@ int main(int argc, char **argv){
     const char* fastafile = mypars->ref;
     const char* lenname = mypars->len;
     int model = mypars->model; // takes a value of zero or one zero=biotin one=non biotin
-    Contam_eps = mypars->eps; // Modern contamination rate \in [0,1)
+    contam_eps = mypars->eps; // Modern contamination rate \in [0,1)
     int len_limit = 150;
     
     char* bdamage = mypars->bdamage;
@@ -130,39 +130,39 @@ int main(int argc, char **argv){
 	  tab_reader(tabname,STRLENS,mm5p,mm3p,MAXLENGTH);
 	  fprintf(stderr,"Loading the table file with MAXLENGTH %d\n",MAXLENGTH);
         }
-        freqCT = (double*) malloc(2*MAXLENGTH * sizeof(double));
-        freqGA = (double*) malloc(2*MAXLENGTH * sizeof(double));
-        scaleCT = (double*) malloc(2*MAXLENGTH * sizeof(double));
-        scaleGA = (double*) malloc(2*MAXLENGTH * sizeof(double));
-        seqError = (double*) malloc(2*MAXLENGTH * sizeof(double));
+        freq_ct = (double*) malloc(2*MAXLENGTH * sizeof(double));
+        freq_ga = (double*) malloc(2*MAXLENGTH * sizeof(double));
+        scale_ct = (double*) malloc(2*MAXLENGTH * sizeof(double));
+        scale_ga = (double*) malloc(2*MAXLENGTH * sizeof(double));
+        seq_error = (double*) malloc(2*MAXLENGTH * sizeof(double));
         
         len_min = len_min > 30 ? len_min : 30;
 
         
         for (int i=0; i<MAXLENGTH;i++){
-          scaleCT[i] = mm5p[i][4]+mm5p[i][5]+mm5p[i][6]+mm5p[i][7];
-	  scaleCT[2*MAXLENGTH-1-i] = mm3p[i][4]+mm3p[i][5]+mm3p[i][6]+mm3p[i][7];
-	  scaleGA[i] = mm3p[i][8]+mm3p[i][9]+mm3p[i][10]+mm3p[i][11];
-	  scaleGA[2*MAXLENGTH-1-i] = mm5p[i][8]+mm5p[i][9]+mm5p[i][10]+mm5p[i][11];
+          scale_ct[i] = mm5p[i][4]+mm5p[i][5]+mm5p[i][6]+mm5p[i][7];
+	  scale_ct[2*MAXLENGTH-1-i] = mm3p[i][4]+mm3p[i][5]+mm3p[i][6]+mm3p[i][7];
+	  scale_ga[i] = mm3p[i][8]+mm3p[i][9]+mm3p[i][10]+mm3p[i][11];
+	  scale_ga[2*MAXLENGTH-1-i] = mm5p[i][8]+mm5p[i][9]+mm5p[i][10]+mm5p[i][11];
         
 	  // Overall sequencing errors are position specific, estimated by 1 - [N(AA)+N(TT)]/[N(AA)+N(AC)+N(AG)+N(AT)+N(TA)+N(TC)+N(TG)+N(TT)]
-	  seqError[i] = 1 - (mm5p[i][0]+mm5p[i][15])/(mm5p[i][0]+mm5p[i][1]+mm5p[i][2]+mm5p[i][3]+mm5p[i][12]+mm5p[i][13]+mm5p[i][14]+mm5p[i][15]);
-	  seqError[2*MAXLENGTH-1-i] = 1 - (mm3p[i][0]+mm3p[i][15])/(mm3p[i][0]+mm3p[i][1]+mm3p[i][2]+mm3p[i][3]+mm3p[i][12]+mm3p[i][13]+mm3p[i][14]+mm3p[i][15]);
-	  //cout << "Error "<<seqError[i]<<" "<<seqError[2*MAXLENGTH-1-i]<<"\n";
-	  freqCT[i] = mm5p[i][7]/scaleCT[i];
-	  freqCT[2*MAXLENGTH-1-i] = mm3p[i][7]/scaleCT[2*MAXLENGTH-1-i];
-	  freqGA[i] = mm3p[i][8]/scaleGA[i];
-	  freqGA[2*MAXLENGTH-1-i] = mm5p[i][8]/scaleGA[2*MAXLENGTH-1-i];
-	  max5 = std::max(max5,std::max(scaleCT[i],scaleCT[2*MAXLENGTH-1-i]));
-	  max3 = std::max(max3,std::max(scaleGA[i],scaleGA[2*MAXLENGTH-1-i]));
+	  seq_error[i] = 1 - (mm5p[i][0]+mm5p[i][15])/(mm5p[i][0]+mm5p[i][1]+mm5p[i][2]+mm5p[i][3]+mm5p[i][12]+mm5p[i][13]+mm5p[i][14]+mm5p[i][15]);
+	  seq_error[2*MAXLENGTH-1-i] = 1 - (mm3p[i][0]+mm3p[i][15])/(mm3p[i][0]+mm3p[i][1]+mm3p[i][2]+mm3p[i][3]+mm3p[i][12]+mm3p[i][13]+mm3p[i][14]+mm3p[i][15]);
+	  //cout << "Error "<<seq_error[i]<<" "<<seq_error[2*MAXLENGTH-1-i]<<"\n";
+	  freq_ct[i] = mm5p[i][7]/scale_ct[i];
+	  freq_ct[2*MAXLENGTH-1-i] = mm3p[i][7]/scale_ct[2*MAXLENGTH-1-i];
+	  freq_ga[i] = mm3p[i][8]/scale_ga[i];
+	  freq_ga[2*MAXLENGTH-1-i] = mm5p[i][8]/scale_ga[2*MAXLENGTH-1-i];
+	  max5 = std::max(max5,std::max(scale_ct[i],scale_ct[2*MAXLENGTH-1-i]));
+	  max3 = std::max(max3,std::max(scale_ga[i],scale_ga[2*MAXLENGTH-1-i]));
         }
         maxall = std::max(max5,max3);
 
         for (int i=0; i<MAXLENGTH;i++){
-	  scaleCT[i] = scaleCT[i]/maxall;
-	  scaleGA[i] = scaleGA[i]/maxall;
-	  scaleCT[2*MAXLENGTH-1-i] = scaleCT[2*MAXLENGTH-1-i]/maxall;
-	  scaleGA[2*MAXLENGTH-1-i] = scaleGA[2*MAXLENGTH-1-i]/maxall;
+	  scale_ct[i] = scale_ct[i]/maxall;
+	  scale_ga[i] = scale_ga[i]/maxall;
+	  scale_ct[2*MAXLENGTH-1-i] = scale_ct[2*MAXLENGTH-1-i]/maxall;
+	  scale_ga[2*MAXLENGTH-1-i] = scale_ga[2*MAXLENGTH-1-i]/maxall;
 	}
         
         
@@ -170,11 +170,11 @@ int main(int argc, char **argv){
         fprintf(stderr,"Dir.\tPos.\tFreqCT\tFreqGA\n");
         for (int i=0; i<5;i++){	// 
 	  fprintf(stderr,"5'\t%d\t",i+1);
-	  fprintf(stderr,"%f\t%f\n",freqCT[i],freqGA[2*MAXLENGTH-1-i]);
+	  fprintf(stderr,"%f\t%f\n",freq_ct[i],freq_ga[2*MAXLENGTH-1-i]);
         }
         for (int i=0; i<5;i++){
 	  fprintf(stderr,"3'\t%d\t",i+1);
-	  fprintf(stderr,"%f\t%f\n",freqCT[2*MAXLENGTH-1-i],freqGA[i]);
+	  fprintf(stderr,"%f\t%f\n",freq_ct[2*MAXLENGTH-1-i],freq_ga[i]);
         }
     }
     else if(inference_type == 3){
@@ -206,11 +206,11 @@ int main(int argc, char **argv){
                 mm3p[MAXLENGTH-1][j]=0;
             }
 
-            freqCT = (double*) malloc(2*MAXLENGTH * sizeof(double));
-            freqGA = (double*) malloc(2*MAXLENGTH * sizeof(double));
-            scaleCT = (double*) malloc(2*MAXLENGTH * sizeof(double));
-            scaleGA = (double*) malloc(2*MAXLENGTH * sizeof(double));
-            seqError = (double*) malloc(2*MAXLENGTH * sizeof(double));
+            freq_ct = (double*) malloc(2*MAXLENGTH * sizeof(double));
+            freq_ga = (double*) malloc(2*MAXLENGTH * sizeof(double));
+            scale_ct = (double*) malloc(2*MAXLENGTH * sizeof(double));
+            scale_ga = (double*) malloc(2*MAXLENGTH * sizeof(double));
+            seq_error = (double*) malloc(2*MAXLENGTH * sizeof(double));
             
             //tab_reader(tabname);
 
@@ -233,40 +233,40 @@ int main(int argc, char **argv){
             for (int i=0; i<MAXLENGTH;i++){
                 // i -> 0 to 14
                 // 2*MAXLENGTH-1-i -> 29 to 15
-                scaleCT[i] = mm5p[i][4]+mm5p[i][5]+mm5p[i][6]+mm5p[i][7];
-                scaleCT[2*MAXLENGTH-1-i] = mm3p[i][4]+mm3p[i][5]+mm3p[i][6]+mm3p[i][7];
-                freqCT[i] = mm5p[i][7]/scaleCT[i];
-                freqCT[2*MAXLENGTH-1-i] = mm3p[i][7]/scaleCT[2*MAXLENGTH-1-i];
-                //std::cout << freqCT[i] << std::endl;
+                scale_ct[i] = mm5p[i][4]+mm5p[i][5]+mm5p[i][6]+mm5p[i][7];
+                scale_ct[2*MAXLENGTH-1-i] = mm3p[i][4]+mm3p[i][5]+mm3p[i][6]+mm3p[i][7];
+                freq_ct[i] = mm5p[i][7]/scale_ct[i];
+                freq_ct[2*MAXLENGTH-1-i] = mm3p[i][7]/scale_ct[2*MAXLENGTH-1-i];
+                //std::cout << freq_ct[i] << std::endl;
 
-                scaleGA[i] = mm3p[i][8]+mm3p[i][9]+mm3p[i][10]+mm3p[i][11];
-                scaleGA[2*MAXLENGTH-1-i] = mm5p[i][8]+mm5p[i][9]+mm5p[i][10]+mm5p[i][11];
-                freqGA[i] = mm3p[i][8]/scaleGA[i];
-                freqGA[2*MAXLENGTH-1-i] = mm5p[i][8]/scaleGA[2*MAXLENGTH-1-i];
+                scale_ga[i] = mm3p[i][8]+mm3p[i][9]+mm3p[i][10]+mm3p[i][11];
+                scale_ga[2*MAXLENGTH-1-i] = mm5p[i][8]+mm5p[i][9]+mm5p[i][10]+mm5p[i][11];
+                freq_ga[i] = mm3p[i][8]/scale_ga[i];
+                freq_ga[2*MAXLENGTH-1-i] = mm5p[i][8]/scale_ga[2*MAXLENGTH-1-i];
                 
-                max5 = std::max(max5,std::max(scaleCT[i],scaleCT[2*MAXLENGTH-1-i]));
-                max3 = std::max(max3,std::max(scaleGA[i],scaleGA[2*MAXLENGTH-1-i]));
+                max5 = std::max(max5,std::max(scale_ct[i],scale_ct[2*MAXLENGTH-1-i]));
+                max3 = std::max(max3,std::max(scale_ga[i],scale_ga[2*MAXLENGTH-1-i]));
 
                 // Overall sequencing errors are position specific, estimated by 1 - [N(AA)+N(TT)]/[N(AA)+N(AC)+N(AG)+N(AT)+N(TA)+N(TC)+N(TG)+N(TT)]
-                seqError[i] = 1 - (mm5p[i][0]+mm5p[i][15])/(mm5p[i][0]+mm5p[i][1]+mm5p[i][2]+mm5p[i][3]+mm5p[i][12]+mm5p[i][13]+mm5p[i][14]+mm5p[i][15]);
-                seqError[2*MAXLENGTH-1-i] = 1 - (mm3p[i][0]+mm3p[i][15])/(mm3p[i][0]+mm3p[i][1]+mm3p[i][2]+mm3p[i][3]+mm3p[i][12]+mm3p[i][13]+mm3p[i][14]+mm3p[i][15]);
+                seq_error[i] = 1 - (mm5p[i][0]+mm5p[i][15])/(mm5p[i][0]+mm5p[i][1]+mm5p[i][2]+mm5p[i][3]+mm5p[i][12]+mm5p[i][13]+mm5p[i][14]+mm5p[i][15]);
+                seq_error[2*MAXLENGTH-1-i] = 1 - (mm3p[i][0]+mm3p[i][15])/(mm3p[i][0]+mm3p[i][1]+mm3p[i][2]+mm3p[i][3]+mm3p[i][12]+mm3p[i][13]+mm3p[i][14]+mm3p[i][15]);
             }
             maxall = std::max(max5,max3);
             for (int i=0; i<MAXLENGTH;i++){
-                scaleCT[i] = scaleCT[i]/maxall;
-                scaleGA[i] = scaleGA[i]/maxall;
-                scaleCT[2*MAXLENGTH-1-i] = scaleCT[2*MAXLENGTH-1-i]/maxall;
-                scaleGA[2*MAXLENGTH-1-i] = scaleGA[2*MAXLENGTH-1-i]/maxall;
+                scale_ct[i] = scale_ct[i]/maxall;
+                scale_ga[i] = scale_ga[i]/maxall;
+                scale_ct[2*MAXLENGTH-1-i] = scale_ct[2*MAXLENGTH-1-i]/maxall;
+                scale_ga[2*MAXLENGTH-1-i] = scale_ga[2*MAXLENGTH-1-i]/maxall;
             }
             fprintf(stderr,"\nThe misincorporting matrix is as follows:\n");
             fprintf(stderr,"Dir.\tPos.\tFreqCT\tFreqGA\n");
             for (int i=0; i<5;i++){
                 fprintf(stderr,"5'\t%d\t",i+1);
-                fprintf(stderr,"%f\t%f\n",freqCT[i],freqGA[2*MAXLENGTH-1-i]);
+                fprintf(stderr,"%f\t%f\n",freq_ct[i],freq_ga[2*MAXLENGTH-1-i]);
             }
             for (int i=0; i<5;i++){
                 fprintf(stderr,"3'\t%d\t",i+1);
-                fprintf(stderr,"%f\t%f\n",freqCT[2*MAXLENGTH-1-i],freqGA[i]);
+                fprintf(stderr,"%f\t%f\n",freq_ct[2*MAXLENGTH-1-i],freq_ga[i]);
             }
         }
     }
@@ -280,12 +280,12 @@ int main(int argc, char **argv){
     double ubd[3] = {1,1,1};
     int nbd[3] = {2,2,2};
     double invec1[3] = {0.2,0.1,0.1};
-    wrapOne wo;
-    wo.freqCT = freqCT;
-    wo.freqGA = freqGA;
-    wo.scaleCT = scaleCT;
-    wo.scaleGA = scaleGA;
-    wo.seqError = seqError;
+    wrap_one wo;
+    wo.freq_ct = freq_ct;
+    wo.freq_ga = freq_ga;
+    wo.scale_ct = scale_ct;
+    wo.scale_ga = scale_ga;
+    wo.seq_error = seq_error;
     wo.counter[0] = wo.counter[1] = 0;
     wo.ncycle = MAXLENGTH;//<- remember to fix
     findmax_bfgs(3,invec1,(void *)&wo,naive_b_loglike,naive_b_loglike_grad,lbd,ubd,nbd,-1);
@@ -318,24 +318,24 @@ int main(int argc, char **argv){
    
     }
     
-    //BinNum = -1;
-    frag_array_bin(number, BinNum, Frag_len, Frag_freq, Bin_Frag_len, Bin_Frag_freq);
+    //bin_num = -1;
+    frag_array_bin(number, bin_num, Frag_len, Frag_freq, bin_frag_len, bin_frag_freq);
     //    invec2 = {lambda,deltad,deltas,nu};
     double invec2[4] = {invec1[0],invec1[1],invec1[2],0.01};
     double withgrad2 = 0;
-    wo.BinNum = BinNum;
-    wo.Bin_Frag_len = Bin_Frag_len;
-    wo.Bin_Frag_freq = Bin_Frag_freq;
-    wo.Contam_eps = Contam_eps;
+    wo.bin_num = bin_num;
+    wo.bin_frag_len = bin_frag_len;
+    wo.bin_frag_freq = bin_frag_freq;
+    wo.contam_eps = contam_eps;
     wo.counter[0] =wo.counter[1] = 0;
     if (model==0){
       fprintf(stderr,"%s\n","The chosen model is a biotin model.");
       withgrad2 = findmax_bfgs(4,invec2,(void *) &wo,b_loglike_complex3_full,b_loglike_complex3_grad_full,lbd1,ubd1,nbd1,-1);
-      loglike_complex3_hessian_full_b(invec2, z2, freqCT, freqGA, scaleCT, scaleGA, seqError, BinNum, Bin_Frag_len, Bin_Frag_freq, Contam_eps, MAXLENGTH);
+      loglike_complex3_hessian_full_b(invec2, z2, freq_ct, freq_ga, scale_ct, scale_ga, seq_error, bin_num, bin_frag_len, bin_frag_freq, contam_eps, MAXLENGTH);
     }else if(model==1){
       fprintf(stderr,"%s\n","The chosen model is non-biotin model.");
       withgrad2 = findmax_bfgs(4,invec2,(void *) &wo,nb_loglike_complex3_full,nb_loglike_complex3_grad_full,lbd1,ubd1,nbd1,-1);
-      loglike_complex3_hessian_full_nb(invec2, z2, freqCT, freqGA, scaleCT, scaleGA, seqError, BinNum, Bin_Frag_len, Bin_Frag_freq, Contam_eps,MAXLENGTH);
+      loglike_complex3_hessian_full_nb(invec2, z2, freq_ct, freq_ga, scale_ct, scale_ga, seq_error, bin_num, bin_frag_len, bin_frag_freq, contam_eps,MAXLENGTH);
     }
     
     double stdvec2[4];
@@ -367,14 +367,14 @@ int main(int argc, char **argv){
             for (int j=0; j<16;j++){
                 ksprintf(kstr,"%f\t",mm5p[i][j]);
             }
-            ksprintf(kstr,"%f\t%f\n",freqCT[i],freqGA[2*MAXLENGTH-1-i]);
+            ksprintf(kstr,"%f\t%f\n",freq_ct[i],freq_ga[2*MAXLENGTH-1-i]);
         }
         for (int i=0; i<MAXLENGTH;i++){
             ksprintf(kstr,"%s\t%d\t","3'",i+1);
             for (int j=0; j<16;j++){
                 ksprintf(kstr,"%f\t",mm3p[i][j]);
             }
-            ksprintf(kstr,"%f\t%f\n",freqCT[2*MAXLENGTH-1-i],freqGA[i]);
+            ksprintf(kstr,"%f\t%f\n",freq_ct[2*MAXLENGTH-1-i],freq_ga[i]);
         }
         //my_bgzf_write(fp,kstr->s,kstr->l);
         assert(bgzf_write(fp,kstr->s,kstr->l)==(ssize_t)kstr->l);
@@ -397,9 +397,9 @@ int main(int argc, char **argv){
             ksprintf(kstr,"%d\t%f\n",Frag_len[k],Frag_freq[k]);
         }
         ksprintf(kstr,"%s\n","The binned length distribution is as follows:");
-        ksprintf(kstr,"%s%d\n","The number of binned length values is ",BinNum);
-        for (int k=0;k<BinNum;k++){
-            ksprintf(kstr,"%f\t%f\n",Bin_Frag_len[k],Bin_Frag_freq[k]);
+        ksprintf(kstr,"%s%d\n","The number of binned length values is ",bin_num);
+        for (int k=0;k<bin_num;k++){
+            ksprintf(kstr,"%f\t%f\n",bin_frag_len[k],bin_frag_freq[k]);
         }
         //my_bgzf_write(fp,kstr->s,kstr->l);
         assert(bgzf_write(fp,kstr->s,kstr->l)==(ssize_t)kstr->l);
@@ -471,7 +471,7 @@ int main(int argc, char **argv){
       }
       bam_hdr_t  *hdr = sam_hdr_read(in);
       int ndim = 0;
-      double **mat = read_all_reads(in,hdr,seq_ref,len_limit,invec2[0],invec2[1],invec2[2],invec2[3],Tol,ndim,model,l_check);
+      double **mat = read_all_reads(in,hdr,seq_ref,len_limit,invec2[0],invec2[1],invec2[2],invec2[3],tol,ndim,model,l_check);
 	
         //tsk stop
       //double lbd2[4] = {30,1e-8,30,1e-8};
@@ -485,7 +485,7 @@ int main(int argc, char **argv){
 	    my_tsk_struct[ii].mat = mat;
 	    my_tsk_struct[ii].len_limit = len_limit;
             my_tsk_struct[ii].len_min = len_min;
-	    my_tsk_struct[ii].eps = Contam_eps;
+	    my_tsk_struct[ii].eps = contam_eps;
 	    my_tsk_struct[ii].x = new double [4];
             my_tsk_struct[ii].llh_result_grad = new double [4];
             my_tsk_struct[ii].llh_result_hess = new double* [4];
@@ -530,14 +530,14 @@ int main(int argc, char **argv){
     kstr3->l = kstr3->m = 0;
  
     if (mypars->ihts!=NULL){
-      bam_hdr_t* hdr = calc_pp_pmd_prob(refName,mypars->hts,mypars->ohts,mapped_only,se_only,mapq,seq_ref,len_limit,len_min,model,Contam_eps,invec2[0],invec2[1],invec2[2],invec2[3],distparam[0],distparam[1],distparam[2], distparam[3], mypars->dorecal,&str_cli,deamRateCT,deamRateGA,Tol,l_check);
+      bam_hdr_t* hdr = calc_pp_pmd_prob(refName,mypars->hts,mypars->ohts,mapped_only,se_only,mapq,seq_ref,len_limit,len_min,model,contam_eps,invec2[0],invec2[1],invec2[2],invec2[3],distparam[0],distparam[1],distparam[2], distparam[3], mypars->dorecal,&str_cli,deamRateCT,deamRateGA,tol,l_check);
       sam_hdr_destroy(hdr);
     }
     
     free(Frag_len);
     free(Frag_freq);
-    free(Bin_Frag_len);
-    free(Bin_Frag_freq);
+    free(bin_frag_len);
+    free(bin_frag_freq);
     
     for (int i = 0; i < 4; i++){
         free(z2[i]);
@@ -553,11 +553,11 @@ int main(int argc, char **argv){
     }
     free(deamRateCT);
     free(deamRateGA);
-    free(seqError);
-    free(freqCT);
-    free(freqGA);
-    free(scaleCT);
-    free(scaleGA);
+    free(seq_error);
+    free(freq_ct);
+    free(freq_ga);
+    free(scale_ct);
+    free(scale_ga);
     free(mm5p);
     free(mm3p);
     arg_struct_destroy(mypars);

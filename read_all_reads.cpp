@@ -71,12 +71,12 @@ double **read_all_reads(samFile *in,sam_hdr_t *hdr,faidx_t *seq_ref,int len_limi
 	  fprintf(stderr,"rrr: %d %d \n",yourread[dist5p] ,yourrefe[dist5p]);
 	//}
       }
-      double l_err = ErrorLik(yourrefe, yourread, b->core.l_qseq, yourqual,l_check);
-      double l_anc = PMDLik_b(yourrefe, yourread, b->core.l_qseq, lambda, delta, delta_s, nv, yourqual,tol,l_check);
-      //  fprintf(stderr,"pmdlik_b: %f nb: %f model: %d\n",PMDLik_b(yourrefe, yourread, b->core.l_qseq, lambda, delta, delta_s, nv, yourqual,tol),PMDLik_nb(yourrefe, yourread, b->core.l_qseq, lambda, delta, delta_s, nv, yourqual,tol),model);
+      double l_err = error_lik(yourrefe, yourread, b->core.l_qseq, yourqual,l_check);
+      double l_anc = pmd_lik_b(yourrefe, yourread, b->core.l_qseq, lambda, delta, delta_s, nv, yourqual,tol,l_check);
+      //  fprintf(stderr,"pmdlik_b: %f nb: %f model: %d\n",pmd_lik_b(yourrefe, yourread, b->core.l_qseq, lambda, delta, delta_s, nv, yourqual,tol),pmd_lik_nb(yourrefe, yourread, b->core.l_qseq, lambda, delta, delta_s, nv, yourqual,tol),model);
 
       if(model==1)
-	l_anc = 0.5*l_anc + 0.5*PMDLik_nb(yourrefe, yourread, b->core.l_qseq, lambda, delta, delta_s, nv, yourqual,tol,l_check);
+	l_anc = 0.5*l_anc + 0.5*pmd_lik_nb(yourrefe, yourread, b->core.l_qseq, lambda, delta, delta_s, nv, yourqual,tol,l_check);
       //   fprintf(stderr,"lanc: %f\n",l_anc);exit(0);
       vec.push_back(l_err);
       vec.push_back(l_anc);
