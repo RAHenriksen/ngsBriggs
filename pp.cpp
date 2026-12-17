@@ -828,8 +828,8 @@ double AncProb(char reffrag[], char frag[], int L, double lambda, double delta, 
         double y_min1 = (std::max((double)len_min,std::min((double)len_limit-1,(double)L))-0.5-anc_mu)/anc_si;
         double y_max2 = (std::min((double)len_limit-1,std::max((double)len_min,(double)L))+0.5-mod_mu)/mod_si;
         double y_min2 = (std::max((double)len_min,std::min((double)len_limit-1,(double)L))-0.5-mod_mu)/mod_si;
-        l_anc_l = NormalINC(y_max1, y_min1, x_max1, x_min1);
-        l_err_l = NormalINC(y_max2, y_min2, x_max2, x_min2);
+        l_anc_l = normal_inc(y_max1, y_min1, x_max1, x_min1);
+        l_err_l = normal_inc(y_max2, y_min2, x_max2, x_min2);
     }
     if (model==0){
       double l_anc_b = PMDLik_b(reffrag, frag, L, lambda, delta, delta_s, nv, seqError,Tol,l_check); // Ancient Likelihood based on biotin model

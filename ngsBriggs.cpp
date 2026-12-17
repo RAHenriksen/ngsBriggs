@@ -124,10 +124,10 @@ int main(int argc, char **argv){
 
         if (mypars->hts != NULL){
             fprintf(stderr,"Loading the bamfile\n");
-            bamreader(mypars->hts,seq_ref,len_limit,len_min,Frag_len,Frag_freq,number,mm5p,mm3p,MAXLENGTH);
+            bam_reader(mypars->hts,seq_ref,len_limit,len_min,Frag_len,Frag_freq,number,mm5p,mm3p,MAXLENGTH);
             //cout<<"Minimum length is "<<len_min<<"\n";
         }else if(tabname != NULL && lenname != NULL){
-	  tabreader(tabname,STRLENS,mm5p,mm3p,MAXLENGTH);
+	  tab_reader(tabname,STRLENS,mm5p,mm3p,MAXLENGTH);
 	  fprintf(stderr,"Loading the table file with MAXLENGTH %d\n",MAXLENGTH);
         }
         freqCT = (double*) malloc(2*MAXLENGTH * sizeof(double));
@@ -212,7 +212,7 @@ int main(int argc, char **argv){
             scaleGA = (double*) malloc(2*MAXLENGTH * sizeof(double));
             seqError = (double*) malloc(2*MAXLENGTH * sizeof(double));
             
-            //tabreader(tabname);
+            //tab_reader(tabname);
 
             int numpos = MAXLENGTH*2+1;
             int numcolumn = 16;
@@ -307,7 +307,7 @@ int main(int argc, char **argv){
 	    //frag_len is really the fragment length
 	    //Frag_freq is the relative frequency of frag_len
 	    //const char * containing filename (-len input)
-            FragArrayReader(len_limit, number, Frag_len, Frag_freq, lenname,STRLENS);
+            frag_array_reader(len_limit, number, Frag_len, Frag_freq, lenname,STRLENS);
         }
         else{
             fprintf(stderr,"The fragment length distribution is calculated from the bam file!\n");
@@ -319,7 +319,7 @@ int main(int argc, char **argv){
     }
     
     //BinNum = -1;
-    FragArrayBin(number, BinNum, Frag_len, Frag_freq, Bin_Frag_len, Bin_Frag_freq);
+    frag_array_bin(number, BinNum, Frag_len, Frag_freq, Bin_Frag_len, Bin_Frag_freq);
     //    invec2 = {lambda,deltad,deltas,nu};
     double invec2[4] = {invec1[0],invec1[1],invec1[2],0.01};
     double withgrad2 = 0;
@@ -442,9 +442,9 @@ int main(int argc, char **argv){
     }
     if (mypars->dorecal>=0){
         if (model==0){
-	  CaldeamRate_b(invec2[0],invec2[1],invec2[2],invec2[3],len_limit,deamRateCT,deamRateGA, MAXLENGTH);
+	  calc_deam_rate_b(invec2[0],invec2[1],invec2[2],invec2[3],len_limit,deamRateCT,deamRateGA, MAXLENGTH);
         }else if (model==1){
-	  CaldeamRate_nb(invec2[0],invec2[1],invec2[2],invec2[3],len_limit,deamRateCT,deamRateGA,MAXLENGTH);
+	  calc_deam_rate_nb(invec2[0],invec2[1],invec2[2],invec2[3],len_limit,deamRateCT,deamRateGA,MAXLENGTH);
         }
 
     }
