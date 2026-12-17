@@ -221,7 +221,7 @@ int main(int argc, char **argv){
                 Table[i]=(double *) malloc(numcolumn*(sizeof(double)));
             }  
 
-            parse_bdamage_Data(md, Table, MAXLENGTH);
+            parse_bdamage_data(md, Table, MAXLENGTH);
             
             for (int i=0; i<MAXLENGTH; i++){
                 for (int j=0; j<MAXLENGTH;j++){
@@ -314,7 +314,7 @@ int main(int argc, char **argv){
         }
     }
     else if(inference_type == 3){//this input is directly from metadamage, the rlens.gz
-        FragArrayReaderRlen(len_limit,number,Frag_len,Frag_freq,rlens);
+        frag_array_reader_rlen(len_limit,number,Frag_len,Frag_freq,rlens);
    
     }
     
