@@ -8,9 +8,9 @@
 //#include "misc.h"
 
 
-double **read_all_reads(samFile *in,sam_hdr_t *hdr,faidx_t *seq_ref,int len_limit,double lambda,double delta,double delta_s,double nv,double Tol,int &ndim, int model,int l_check){
+double **read_all_reads(samFile *in,sam_hdr_t *hdr,faidx_t *seq_ref,int len_limit,double lambda,double delta,double delta_s,double nv,double tol,int &ndim, int model,int l_check){
  
-  char reconstructedRef[512];
+  char reconstructed_ref[512];
     char myread[512];
     char myrefe[512];
     char yourread[512];
@@ -21,14 +21,14 @@ double **read_all_reads(samFile *in,sam_hdr_t *hdr,faidx_t *seq_ref,int len_limi
     kstr->l=kstr->m=0;
     kstr->s=NULL;
     mypair.first = kstr;
-    char refeBase, readBase;
+    char refe_base, read_base;
     if (len_limit <=0){
       len_limit = 512;
     };
     std::vector<double> vec;
     bam1_t *b = bam_init1();
     while(sam_read1(in,hdr,b)>=0) {
-      memset(reconstructedRef,0,512);
+      memset(reconstructed_ref,0,512);
       memset(myread,'N',512);
       memset(myrefe,'N',512);
       memset(yourread,'N',512);
@@ -39,7 +39,7 @@ double **read_all_reads(samFile *in,sam_hdr_t *hdr,faidx_t *seq_ref,int len_limi
       if (seq_ref != NULL){
 	wrapperwithref(b,hdr,myread,myrefe,seq_ref);
       }else{
-	reconstructRefWithPosHTS(b,mypair,reconstructedRef);
+	reconstructRefWithPosHTS(b,mypair,reconstructed_ref);
 	wrapper(b,mypair.first->s,mypair.second,0,0,NULL,NULL,1,myread,myrefe);
       }
       
@@ -49,22 +49,22 @@ double **read_all_reads(samFile *in,sam_hdr_t *hdr,faidx_t *seq_ref,int len_limi
       }
       
       for (int cycle=0;cycle<b->core.l_qseq;cycle++){
-	refeBase = refToChar[(unsigned char)myrefe[cycle]];
-	readBase = refToChar[(unsigned char)myread[cycle]];
+	refe_base = refToChar[(unsigned char)myrefe[cycle]];
+	read_base = refToChar[(unsigned char)myread[cycle]];
 	if(0&&cycle<8){
-	  fprintf(stderr,"raw %c %c raw2 %c %c int %d %d\n",myrefe[cycle],myread[cycle],refeBase,readBase ,(int)refeBase,(int)readBase );
+	  fprintf(stderr,"raw %c %c raw2 %c %c int %d %d\n",myrefe[cycle],myread[cycle],refe_base,read_base ,(int)refe_base,(int)read_base );
 	}
         
-	//if(refeBase!=4 && readBase!=4) {
+	//if(refe_base!=4 && read_base!=4) {
 	int dist5p=cycle;
 	if( bam_is_rev(b) ){
 	  //	    fprintf(stderr,"comp:\n");
-	  refeBase=com[(int)refeBase];
-	  readBase=com[(int)readBase];
+	  refe_base=com[(int)refe_base];
+	  read_base=com[(int)read_base];
 	  dist5p=int(b->core.l_qseq)-1-cycle;
 	}
-	yourread[dist5p] = readBase;
-	yourrefe[dist5p] = refeBase;
+	yourread[dist5p] = read_base;
+	yourrefe[dist5p] = refe_base;
 	yourqual[dist5p] =(unsigned int) bam_get_qual(b)[cycle];
 	//	  fprintf(stderr,"yourqual: %d \n",(int)yourqual[dist5p]);
 	if(0&&cycle<8)
@@ -72,11 +72,11 @@ double **read_all_reads(samFile *in,sam_hdr_t *hdr,faidx_t *seq_ref,int len_limi
 	//}
       }
       double l_err = ErrorLik(yourrefe, yourread, b->core.l_qseq, yourqual,l_check);
-      double l_anc = PMDLik_b(yourrefe, yourread, b->core.l_qseq, lambda, delta, delta_s, nv, yourqual,Tol,l_check);
-      //  fprintf(stderr,"pmdlik_b: %f nb: %f model: %d\n",PMDLik_b(yourrefe, yourread, b->core.l_qseq, lambda, delta, delta_s, nv, yourqual,Tol),PMDLik_nb(yourrefe, yourread, b->core.l_qseq, lambda, delta, delta_s, nv, yourqual,Tol),model);
+      double l_anc = PMDLik_b(yourrefe, yourread, b->core.l_qseq, lambda, delta, delta_s, nv, yourqual,tol,l_check);
+      //  fprintf(stderr,"pmdlik_b: %f nb: %f model: %d\n",PMDLik_b(yourrefe, yourread, b->core.l_qseq, lambda, delta, delta_s, nv, yourqual,tol),PMDLik_nb(yourrefe, yourread, b->core.l_qseq, lambda, delta, delta_s, nv, yourqual,tol),model);
 
       if(model==1)
-	l_anc = 0.5*l_anc + 0.5*PMDLik_nb(yourrefe, yourread, b->core.l_qseq, lambda, delta, delta_s, nv, yourqual,Tol,l_check);
+	l_anc = 0.5*l_anc + 0.5*PMDLik_nb(yourrefe, yourread, b->core.l_qseq, lambda, delta, delta_s, nv, yourqual,tol,l_check);
       //   fprintf(stderr,"lanc: %f\n",l_anc);exit(0);
       vec.push_back(l_err);
       vec.push_back(l_anc);
