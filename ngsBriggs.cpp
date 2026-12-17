@@ -34,12 +34,6 @@ int main(int argc, char **argv){
   double *freq_ct = NULL, *freq_ga = NULL, *scale_ct = NULL, *scale_ga = NULL, *seq_error = NULL;
   double contam_eps; //Contamination rate defined as the proportion of the number of the contaminated reads
 
-  for(int i=0;i<255;i++){
-    double di = i;
-    phred_error[i] = pow(10,-di/10.0);
-    phred_error_a_third[i] = phred_error[i]/3.0;
-  }
-
   int STRLENS = 4096;
   int* Frag_len = new int[STRLENS];
   double* Frag_freq = new double[STRLENS];

@@ -14,8 +14,19 @@
 #include "misc.h"
 #include "recalibration.h"
 
-double phred_error[255];
-double phred_error_a_third[255];
+//probability of a sequencing error, and a third of it, for each phred quality score
+struct phred_table{
+  double error[255];
+  double error_a_third[255];
+  phred_table(){
+    for(int i=0;i<255;i++){
+      double di = i;
+      error[i] = pow(10,-di/10.0);
+      error_a_third[i] = error[i]/3.0;
+    }
+  }
+};
+static const phred_table PHRED;
 
 const double MAX0 = 1-1e-8;
 const double MIN0 = 1e-8;
@@ -1305,8 +1316,8 @@ double error_lik(char reffrag[], char frag[], int L, uint8_t seq_error[],int l_c
     for (int i=0; i<l_check;i++){
         //cout<<nuc[(int)reffrag[L-i-1]];
         if (reffrag[i]<4 && frag[i]<4){
-            double error1 = phred_error[seq_error[i]];
-            double error1_a_third = phred_error_a_third[seq_error[i]];
+            double error1 = PHRED.error[seq_error[i]];
+            double error1_a_third = PHRED.error_a_third[seq_error[i]];
             if (reffrag[i]==1 && frag[i]==3){ // C to T change, left part
                 l1 += log(error1_a_third);
             }else if (reffrag[i]==1 && frag[i]==1){ // C to C, left part
@@ -1323,8 +1334,8 @@ double error_lik(char reffrag[], char frag[], int L, uint8_t seq_error[],int l_c
         }
         //cout<<(char)(seq_error[i]+33);
         if (reffrag[L-i-1]<4 && frag[L-i-1]<4){
-            double error2 = phred_error[seq_error[L-i-1]];
-            double error2_a_third = phred_error_a_third[seq_error[L-i-1]];
+            double error2 = PHRED.error[seq_error[L-i-1]];
+            double error2_a_third = PHRED.error_a_third[seq_error[L-i-1]];
             if (reffrag[L-i-1]==1 && frag[L-i-1]==3){ // C to T change, right part
                 l1 += log(error2_a_third);
             }else if (reffrag[L-i-1]==1 && frag[L-i-1]==1){ // C to C, right part
@@ -1378,8 +1389,8 @@ double pmd_lik_b(char reffrag[], char frag[], int L, double lambda, double delta
                 for (int npos=l; npos<=l_check-1; npos++){ //Nick is within left l_check region
                     double l2 = 0;
                     for (int i=0; i<l_check; i++){
-                        double error1 = phred_error[seq_error[i]];
-                        double error1_a_third = phred_error_a_third[seq_error[i]];
+                        double error1 = PHRED.error[seq_error[i]];
+                        double error1_a_third = PHRED.error_a_third[seq_error[i]];
                         exterm_s = delta_s-4*delta_s*error1_a_third;
                         exterm = delta-4*delta*error1_a_third;
                         if (reffrag[i] < 4 && frag[i] < 4){
@@ -1414,8 +1425,8 @@ double pmd_lik_b(char reffrag[], char frag[], int L, double lambda, double delta
                             }
                         }
                         //cout << "l2 " <<l2<<"\n";
-                        double error2 = phred_error[seq_error[L-i-1]];
-                        double error2_a_third = phred_error_a_third[seq_error[L-i-1]];
+                        double error2 = PHRED.error[seq_error[L-i-1]];
+                        double error2_a_third = PHRED.error_a_third[seq_error[L-i-1]];
                         exterm_s = delta_s-4*delta_s*error2_a_third;
                         exterm = delta-4*delta*error2_a_third;
                         if (reffrag[L-i-1] < 4 && frag[L-i-1] < 4){
@@ -1454,8 +1465,8 @@ double pmd_lik_b(char reffrag[], char frag[], int L, double lambda, double delta
                 for (int npos = L-l_check-1; npos <= L-r-1; npos++){ //Nick is within right l_check region
                     double l2 = 0;
                     for (int i=0; i<l_check; i++){
-                        double error2 = phred_error[seq_error[L-i-1]];
-                        double error2_a_third = phred_error_a_third[seq_error[L-i-1]];
+                        double error2 = PHRED.error[seq_error[L-i-1]];
+                        double error2_a_third = PHRED.error_a_third[seq_error[L-i-1]];
                         exterm_s = delta_s-4*delta_s*error2_a_third;
                         exterm = delta-4*delta*error2_a_third;
                         if (reffrag[L-i-1] < 4 && frag[L-i-1] < 4){
@@ -1490,8 +1501,8 @@ double pmd_lik_b(char reffrag[], char frag[], int L, double lambda, double delta
                             }
                         }
                         
-                        double error1 = phred_error[seq_error[i]];
-                        double error1_a_third = phred_error_a_third[seq_error[i]];
+                        double error1 = PHRED.error[seq_error[i]];
+                        double error1_a_third = PHRED.error_a_third[seq_error[i]];
                         exterm_s = delta_s-4*delta_s*error1_a_third;
                         exterm = delta-4*delta*error1_a_third;
                         if (reffrag[i] < 4 && frag[i] < 4){
@@ -1526,8 +1537,8 @@ double pmd_lik_b(char reffrag[], char frag[], int L, double lambda, double delta
                 //nick occurring outside both l_check region
                 double l2 = 0;
                 for (int i=0; i<l_check; i++){
-                    double error1 = phred_error[seq_error[i]];
-                    double error1_a_third = phred_error_a_third[seq_error[i]];
+                    double error1 = PHRED.error[seq_error[i]];
+                    double error1_a_third = PHRED.error_a_third[seq_error[i]];
                     exterm_s = delta_s-4*delta_s*error1_a_third;
                     exterm = delta-4*delta*error1_a_third;
                     if (reffrag[i] < 4 && frag[i] < 4){
@@ -1554,8 +1565,8 @@ double pmd_lik_b(char reffrag[], char frag[], int L, double lambda, double delta
                         }
                     }
                     
-                    double error2 = phred_error[seq_error[L-i-1]];
-                    double error2_a_third = phred_error_a_third[seq_error[L-i-1]];
+                    double error2 = PHRED.error[seq_error[L-i-1]];
+                    double error2_a_third = PHRED.error_a_third[seq_error[L-i-1]];
                     exterm_s = delta_s-4*delta_s*error2_a_third;
                     exterm = delta-4*delta*error2_a_third;
                     if (reffrag[L-i-1] < 4 && frag[L-i-1] < 4){
@@ -1598,8 +1609,8 @@ double pmd_lik_b(char reffrag[], char frag[], int L, double lambda, double delta
                 for (int npos=l; npos<=(l_check-1 < L-r-1 ? l_check-1 : L-r-1); npos++){ //Nick is within left l_check region
                     double l2 = 0;
                     for (int i=0; i<l_check; i++){
-                        double error1 = phred_error[seq_error[i]];
-                        double error1_a_third = phred_error_a_third[seq_error[i]];
+                        double error1 = PHRED.error[seq_error[i]];
+                        double error1_a_third = PHRED.error_a_third[seq_error[i]];
                         exterm_s = delta_s-4*delta_s*error1_a_third;
                         exterm = delta-4*delta*error1_a_third;
                         if (reffrag[i] < 4 && frag[i] < 4){
@@ -1634,8 +1645,8 @@ double pmd_lik_b(char reffrag[], char frag[], int L, double lambda, double delta
                             }
                         }
                         
-                        double error2 = phred_error[seq_error[L-i-1]];
-                        double error2_a_third = phred_error_a_third[seq_error[L-i-1]];
+                        double error2 = PHRED.error[seq_error[L-i-1]];
+                        double error2_a_third = PHRED.error_a_third[seq_error[L-i-1]];
                         exterm_s = delta_s-4*delta_s*error2_a_third;
                         if (reffrag[L-i-1] < 4 && frag[L-i-1] < 4){
                             if (reffrag[L-i-1]==2 && frag[L-i-1]==0){ // G to A change, right single strand part
@@ -1660,8 +1671,8 @@ double pmd_lik_b(char reffrag[], char frag[], int L, double lambda, double delta
                 //nick occurring outside both l_check region
                 double l2 = 0;
                 for (int i=0; i<l_check; i++){
-                    double error1 = phred_error[seq_error[i]];
-                    double error1_a_third = phred_error_a_third[seq_error[i]];
+                    double error1 = PHRED.error[seq_error[i]];
+                    double error1_a_third = PHRED.error_a_third[seq_error[i]];
                     exterm_s = delta_s-4*delta_s*error1_a_third;
                     exterm = delta-4*delta*error1_a_third;
                     if (reffrag[i] < 4 && frag[i] < 4){
@@ -1688,8 +1699,8 @@ double pmd_lik_b(char reffrag[], char frag[], int L, double lambda, double delta
                         }
                     }
                     
-                    double error2 = phred_error[seq_error[L-i-1]];
-                    double error2_a_third = phred_error_a_third[seq_error[L-i-1]];
+                    double error2 = PHRED.error[seq_error[L-i-1]];
+                    double error2_a_third = PHRED.error_a_third[seq_error[L-i-1]];
                     exterm_s = delta_s-4*delta_s*error2_a_third;
                     if (reffrag[L-i-1] < 4 && frag[L-i-1] < 4){
                         if (reffrag[L-i-1]==2 && frag[L-i-1]==0 && i <= r-1){ // G to A change, right single strand part
@@ -1730,8 +1741,8 @@ double pmd_lik_b(char reffrag[], char frag[], int L, double lambda, double delta
                 for (int npos = (L-l_check-1 > l ? L-l_check-1 : l); npos <= L-r-1; npos++){ //Nick is within right l_check region
                     double l2 = 0;
                     for (int i=0; i<l_check; i++){
-                        double error2 = phred_error[seq_error[L-i-1]];
-                        double error2_a_third = phred_error_a_third[seq_error[L-i-1]];
+                        double error2 = PHRED.error[seq_error[L-i-1]];
+                        double error2_a_third = PHRED.error_a_third[seq_error[L-i-1]];
                         exterm_s = delta_s-4*delta_s*error2_a_third;
                         exterm = delta-4*delta*error2_a_third;
                         if (reffrag[L-i-1] < 4 && frag[L-i-1] < 4){
@@ -1766,8 +1777,8 @@ double pmd_lik_b(char reffrag[], char frag[], int L, double lambda, double delta
                             }
                         }
                         
-                        double error1 = phred_error[seq_error[i]];
-                        double error1_a_third = phred_error_a_third[seq_error[i]];
+                        double error1 = PHRED.error[seq_error[i]];
+                        double error1_a_third = PHRED.error_a_third[seq_error[i]];
                         exterm_s = delta_s-4*delta_s*error1_a_third;
                         if (reffrag[i] < 4 && frag[i] < 4){
                             if (reffrag[i]==1 && frag[i]==3){ // C to T change, left single strand part
@@ -1792,8 +1803,8 @@ double pmd_lik_b(char reffrag[], char frag[], int L, double lambda, double delta
                 // nick occurring outside both l_check region
                 double l2 = 0;
                 for (int i=0; i<l_check; i++){
-                    double error1 = phred_error[seq_error[i]];
-                    double error1_a_third = phred_error_a_third[seq_error[i]];
+                    double error1 = PHRED.error[seq_error[i]];
+                    double error1_a_third = PHRED.error_a_third[seq_error[i]];
                     exterm_s = delta_s-4*delta_s*error1_a_third;
                     if (reffrag[i] < 4 && frag[i] < 4){
                         if (reffrag[i]==1 && frag[i]==3){ // C to T change, left single strand part
@@ -1811,8 +1822,8 @@ double pmd_lik_b(char reffrag[], char frag[], int L, double lambda, double delta
                         }
                     }
                     
-                    double error2 = phred_error[seq_error[L-i-1]];
-                    double error2_a_third = phred_error_a_third[seq_error[L-i-1]];
+                    double error2 = PHRED.error[seq_error[L-i-1]];
+                    double error2_a_third = PHRED.error_a_third[seq_error[L-i-1]];
                     exterm_s = delta_s-4*delta_s*error2_a_third;
                     exterm = delta-4*delta*error2_a_third;
                     if (reffrag[L-i-1] < 4 && frag[L-i-1] < 4){
@@ -1849,8 +1860,8 @@ double pmd_lik_b(char reffrag[], char frag[], int L, double lambda, double delta
     if (1-p > tol){
         double l2 = 0;
         for (int i=0; i<l_check; i++){
-            double error1 = phred_error[seq_error[i]];
-            double error1_a_third = phred_error_a_third[seq_error[i]];
+            double error1 = PHRED.error[seq_error[i]];
+            double error1_a_third = PHRED.error_a_third[seq_error[i]];
             exterm_s = delta_s-4*delta_s*error1_a_third;
             if (reffrag[i] < 4 && frag[i] < 4){
                 if (reffrag[i]==1 && frag[i]==3){ // C to T change, left single strand part
@@ -1868,8 +1879,8 @@ double pmd_lik_b(char reffrag[], char frag[], int L, double lambda, double delta
                 }
             }
             
-            double error2 = phred_error[seq_error[L-i-1]];
-            double error2_a_third = phred_error_a_third[seq_error[L-i-1]];
+            double error2 = PHRED.error[seq_error[L-i-1]];
+            double error2_a_third = PHRED.error_a_third[seq_error[L-i-1]];
             exterm_s = delta_s-4*delta_s*error2_a_third;
             if (reffrag[L-i-1] < 4 && frag[L-i-1] < 4){
                 if (reffrag[L-i-1]==2 && frag[L-i-1]==0){ // G to A change, right single strand part
@@ -1923,8 +1934,8 @@ double pmd_lik_nb(char reffrag[], char frag[], int L, double lambda, double delt
                 for (int npos=l; npos<=l_check-1; npos++){ //Nick is within left l_check region
                     double l2 = 0;
                     for (int i=0; i<l_check; i++){
-                        double error1 = phred_error[seq_error[L-i-1]]; //rev-comp but error rate should be the same
-                        double error1_a_third = phred_error_a_third[seq_error[L-i-1]]; //rev-comp
+                        double error1 = PHRED.error[seq_error[L-i-1]]; //rev-comp but error rate should be the same
+                        double error1_a_third = PHRED.error_a_third[seq_error[L-i-1]]; //rev-comp
                         exterm_s = delta_s-4*delta_s*error1_a_third;
                         exterm = delta-4*delta*error1_a_third;
                         if (reffrag[L-i-1] < 4 && frag[L-i-1] < 4){
@@ -1959,8 +1970,8 @@ double pmd_lik_nb(char reffrag[], char frag[], int L, double lambda, double delt
                             }
                         }
                         
-                        double error2 = phred_error[seq_error[i]];
-                        double error2_a_third = phred_error_a_third[seq_error[i]];
+                        double error2 = PHRED.error[seq_error[i]];
+                        double error2_a_third = PHRED.error_a_third[seq_error[i]];
                         exterm_s = delta_s-4*delta_s*error2_a_third;
                         exterm = delta-4*delta*error2_a_third;
                         if (reffrag[i] < 4 && frag[i] < 4){
@@ -1998,8 +2009,8 @@ double pmd_lik_nb(char reffrag[], char frag[], int L, double lambda, double delt
                 for (int npos = L-l_check-1; npos <= L-r-1; npos++){ //Nick is within right l_check region
                     double l2 = 0;
                     for (int i=0; i<l_check; i++){
-                        double error2 = phred_error[seq_error[i]];
-                        double error2_a_third = phred_error_a_third[seq_error[i]];
+                        double error2 = PHRED.error[seq_error[i]];
+                        double error2_a_third = PHRED.error_a_third[seq_error[i]];
                         exterm_s = delta_s-4*delta_s*error2_a_third;
                         exterm = delta-4*delta*error2_a_third;
                         if (reffrag[i] < 4 && frag[i] < 4){
@@ -2034,8 +2045,8 @@ double pmd_lik_nb(char reffrag[], char frag[], int L, double lambda, double delt
                             }
                         }
                         
-                        double error1 = phred_error[seq_error[L-i-1]];
-                        double error1_a_third = phred_error_a_third[seq_error[L-i-1]];
+                        double error1 = PHRED.error[seq_error[L-i-1]];
+                        double error1_a_third = PHRED.error_a_third[seq_error[L-i-1]];
                         exterm_s = delta_s-4*delta_s*error1_a_third;
                         exterm = delta-4*delta*error1_a_third;
                         if (reffrag[L-i-1] < 4 && frag[L-i-1] < 4){
@@ -2072,8 +2083,8 @@ double pmd_lik_nb(char reffrag[], char frag[], int L, double lambda, double delt
                 //                          |___ Nick                        //
                 double l2 = 0;
                 for (int i=0; i<l_check; i++){
-                    double error1 = phred_error[seq_error[L-i-1]];
-                    double error1_a_third = phred_error_a_third[seq_error[L-i-1]];
+                    double error1 = PHRED.error[seq_error[L-i-1]];
+                    double error1_a_third = PHRED.error_a_third[seq_error[L-i-1]];
                     exterm_s = delta_s-4*delta_s*error1_a_third;
                     exterm = delta-4*delta*error1_a_third;
                     if (reffrag[L-i-1] < 4 && frag[L-i-1] < 4){
@@ -2100,8 +2111,8 @@ double pmd_lik_nb(char reffrag[], char frag[], int L, double lambda, double delt
                         }
                     }
                     
-                    double error2 = phred_error[seq_error[i]];
-                    double error2_a_third = phred_error_a_third[seq_error[i]];
+                    double error2 = PHRED.error[seq_error[i]];
+                    double error2_a_third = PHRED.error_a_third[seq_error[i]];
                     exterm_s = delta_s-4*delta_s*error2_a_third;
                     exterm = delta-4*delta*error2_a_third;
                     if (reffrag[i] < 4 && frag[i] < 4){
@@ -2148,8 +2159,8 @@ double pmd_lik_nb(char reffrag[], char frag[], int L, double lambda, double delt
                 for (int npos=l; npos<=(l_check-1 < L-r-1 ? l_check-1 : L-r-1); npos++){ //Nick is within left l_check region ???
                     double l2 = 0;
                     for (int i=0; i<l_check; i++){
-                        double error1 = phred_error[seq_error[L-i-1]];
-                        double error1_a_third = phred_error_a_third[seq_error[L-i-1]];
+                        double error1 = PHRED.error[seq_error[L-i-1]];
+                        double error1_a_third = PHRED.error_a_third[seq_error[L-i-1]];
                         exterm_s = delta_s-4*delta_s*error1_a_third;
                         exterm = delta-4*delta*error1_a_third;
                         if (reffrag[L-i-1] < 4 && frag[L-i-1] < 4){
@@ -2184,8 +2195,8 @@ double pmd_lik_nb(char reffrag[], char frag[], int L, double lambda, double delt
                             }
                         }
                         
-                        double error2 = phred_error[seq_error[i]];
-                        double error2_a_third = phred_error_a_third[seq_error[i]];
+                        double error2 = PHRED.error[seq_error[i]];
+                        double error2_a_third = PHRED.error_a_third[seq_error[i]];
                         exterm_s = delta_s-4*delta_s*error2_a_third;
                         if (reffrag[i] < 4 && frag[i] < 4){
                             if (reffrag[i]==1 && frag[i]==3){ // G to A change, right single strand part, rev-comp
@@ -2213,8 +2224,8 @@ double pmd_lik_nb(char reffrag[], char frag[], int L, double lambda, double delt
                 //                            |___ Nick                      //
                 double l2 = 0;
                 for (int i=0; i<l_check; i++){
-                    double error1 = phred_error[seq_error[L-i-1]];
-                    double error1_a_third = phred_error_a_third[seq_error[L-i-1]];
+                    double error1 = PHRED.error[seq_error[L-i-1]];
+                    double error1_a_third = PHRED.error_a_third[seq_error[L-i-1]];
                     exterm_s = delta_s-4*delta_s*error1_a_third;
                     exterm = delta-4*delta*error1_a_third;
                     if (reffrag[L-i-1] < 4 && frag[L-i-1] < 4){
@@ -2241,8 +2252,8 @@ double pmd_lik_nb(char reffrag[], char frag[], int L, double lambda, double delt
                         }
                     }
                     
-                    double error2 = phred_error[seq_error[i]];
-                    double error2_a_third = phred_error_a_third[seq_error[i]];
+                    double error2 = PHRED.error[seq_error[i]];
+                    double error2_a_third = PHRED.error_a_third[seq_error[i]];
                     exterm_s = delta_s-4*delta_s*error2_a_third;
                     if (reffrag[i] < 4 && frag[i] < 4){
                         if (reffrag[i]==1 && frag[i]==3){ // G to A change, right single strand part, rev-comp
@@ -2285,8 +2296,8 @@ double pmd_lik_nb(char reffrag[], char frag[], int L, double lambda, double delt
                 for (int npos = (L-l_check-1 > l ? L-l_check-1 : l); npos <= L-r-1; npos++){ //Nick is within right l_check region // nuc_llik added Please be noted that npos has the potential to go to left overhang region
                     double l2 = 0;
                     for (int i=0; i<l_check; i++){
-                        double error2 = phred_error[seq_error[i]];
-                        double error2_a_third = phred_error_a_third[seq_error[i]];
+                        double error2 = PHRED.error[seq_error[i]];
+                        double error2_a_third = PHRED.error_a_third[seq_error[i]];
                         exterm_s = delta_s-4*delta_s*error2_a_third;
                         exterm = delta-4*delta*error2_a_third;
                         if (reffrag[i] < 4 && frag[i] < 4){
@@ -2321,8 +2332,8 @@ double pmd_lik_nb(char reffrag[], char frag[], int L, double lambda, double delt
                             }
                         }
                         
-                        double error1 = phred_error[seq_error[L-i-1]];
-                        double error1_a_third = phred_error_a_third[seq_error[L-i-1]];
+                        double error1 = PHRED.error[seq_error[L-i-1]];
+                        double error1_a_third = PHRED.error_a_third[seq_error[L-i-1]];
                         exterm_s = delta_s-4*delta_s*error1_a_third;
                         if (reffrag[L-i-1] < 4 && frag[L-i-1] < 4){
                             if (reffrag[L-i-1]==2 && frag[L-i-1]==0){ // C to T change, left single strand part, rev-comp
@@ -2352,8 +2363,8 @@ double pmd_lik_nb(char reffrag[], char frag[], int L, double lambda, double delt
                 // nick occurring outside both l_check region
                 double l2 = 0;
                 for (int i=0; i<l_check; i++){
-                    double error1 = phred_error[seq_error[L-i-1]];
-                    double error1_a_third = phred_error_a_third[seq_error[L-i-1]];
+                    double error1 = PHRED.error[seq_error[L-i-1]];
+                    double error1_a_third = PHRED.error_a_third[seq_error[L-i-1]];
                     exterm_s = delta_s-4*delta_s*error1_a_third;
                     if (reffrag[L-i-1] < 4 && frag[L-i-1] < 4){
                         if (reffrag[L-i-1]==2 && frag[L-i-1]==0){ // C to T change, left single strand part, rev-comp
@@ -2371,8 +2382,8 @@ double pmd_lik_nb(char reffrag[], char frag[], int L, double lambda, double delt
                         }
                     }
                     
-                    double error2 = phred_error[seq_error[i]];
-                    double error2_a_third = phred_error_a_third[seq_error[i]];
+                    double error2 = PHRED.error[seq_error[i]];
+                    double error2_a_third = PHRED.error_a_third[seq_error[i]];
                     exterm_s = delta_s-4*delta_s*error2_a_third;
                     exterm = delta_s-4*delta_s*error2_a_third;
                     if (reffrag[i] < 4 && frag[i] < 4){
@@ -2414,8 +2425,8 @@ double pmd_lik_nb(char reffrag[], char frag[], int L, double lambda, double delt
     if (1-p > tol){
         double l2 = 0;
         for (int i=0; i<l_check; i++){
-            double error1 = phred_error[seq_error[L-i-1]];
-            double error1_a_third = phred_error_a_third[seq_error[L-i-1]];
+            double error1 = PHRED.error[seq_error[L-i-1]];
+            double error1_a_third = PHRED.error_a_third[seq_error[L-i-1]];
             exterm_s = delta_s-4*delta_s*error1_a_third;
             if (reffrag[L-i-1] < 4 && frag[L-i-1] < 4){
                 if (reffrag[L-i-1]==2 && frag[L-i-1]==0){ // C to T change, left single strand part, rev-comp
@@ -2433,8 +2444,8 @@ double pmd_lik_nb(char reffrag[], char frag[], int L, double lambda, double delt
                 }
             }
             
-            double error2 = phred_error[seq_error[i]];
-            double error2_a_third = phred_error_a_third[seq_error[i]];
+            double error2 = PHRED.error[seq_error[i]];
+            double error2_a_third = PHRED.error_a_third[seq_error[i]];
             exterm_s = delta_s-4*delta_s*error2_a_third;
             if (reffrag[i] < 4 && frag[i] < 4){
                 if (reffrag[i]==1 && frag[i]==3){ // G to A change, right single strand part, rev-comp

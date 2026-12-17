@@ -6,8 +6,6 @@
 
 #include "read_all_reads.h"
 
-extern double phred_error[255];
-extern double phred_error_a_third[255];
 
 
 typedef struct{
