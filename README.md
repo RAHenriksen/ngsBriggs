@@ -73,24 +73,57 @@ Other output (bgzip compressed):
 The estimated damage parameters (lambda, delta, delta_s, nu with 95% confidence intervals) are printed to stderr. Files are only written when asked for with `-o`, `--write-table`, `--write-lengths` or `--write-params`. The files from `--write-table` and `--write-lengths` can be given back with `--tab` and `--len`, and then give the same estimates as the bam file. Wrong or missing options give a message starting with `[ngsbriggs]` and exit code 1.
 
 ## EXAMPLES
-The example data is in `data/`; run the examples from the top directory.
+The example data is in `data/` and is simulated with [NGSNGS](https://github.com/RAHenriksen/NGSNGS) with the damage parameters nu=0.024, lambda=0.36, delta_s=0.68 and delta=0.0097 (hence the file names); the `_eps10` files have 10% modern contamination. Run the examples from the top directory. Everything ngsbriggs reports is written to stderr.
 
-Inference of Briggs parameters in three different ways
+### 1. Estimate the damage parameters from a bam file
 ```
 ./ngsbriggs -f data/chr22.fa.gz -m nb data/Chr22_024_36_68_0097.sorted.MD.bam
-./ngsbriggs -m nb --bdamage data/Chr22_024_36_68_0097.bdamage.gz --rlens data/Chr22_024_36_68_0097.rlens.gz
+```
+The last line has the estimates with their 95% confidence intervals:
+```
+lambda: 0.330084 (0.286906,0.373262), delta: 0.007555 (0.003603,0.011507), delta_s: 0.682208 (0.564455,0.799960), nu: 0.000996 (-0.011024,0.013017), nfunctioncalls: 36 ngradientcalls: 36, llh: -4.952897.
+```
+`delta` is the deamination rate in double-stranded regions (delta_d in the paper), `delta_s` the rate in single-stranded overhangs, `lambda` the overhang length parameter and `nu` the nick rate. Before it, the C->T and G->A frequencies of the first five positions from each end are printed. Without `-f` the reference is reconstructed from the MD tags. Use `-m b` for libraries built with biotinylated adapters (Roche 454).
+
+To keep only the estimates:
+```
+./ngsbriggs -f data/chr22.fa.gz -m nb data/Chr22_024_36_68_0097.sorted.MD.bam 2>&1 | grep '^lambda'
+./ngsbriggs -f data/chr22.fa.gz -m nb --write-params params.txt.gz data/Chr22_024_36_68_0097.sorted.MD.bam
+```
+
+### 2. With modern contamination
+The fraction of modern contaminant reads is not estimated by ngsbriggs; give it with `-e`, e.g. from Schmutzi or ContaMix:
+```
+./ngsbriggs -f data/chr22.fa.gz -m nb -e 0.1 data/Chr22_024_36_68_0097_eps10.sorted.MD.bam
+```
+
+### 3. From a mismatch table or metaDMG output instead of a bam file
+```
 ./ngsbriggs -m nb --tab data/mismatch2.txt --len data/len.txt
+./ngsbriggs -m nb --bdamage data/Chr22_024_36_68_0097.bdamage.gz --rlens data/Chr22_024_36_68_0097.rlens.gz
+```
+A bam file can be summarised once, and the small table and length files used afterwards; they give the same estimates as the bam file:
+```
+./ngsbriggs -f data/chr22.fa.gz -m nb --write-table tab.gz --write-lengths len.gz data/Chr22_024_36_68_0097.sorted.MD.bam
+./ngsbriggs -m nb --tab tab.gz --len len.gz
 ```
 
-Inference of Briggs parameters with 10% modern contamination
+### 4. Score every read and remove the modern contamination
 ```
-./ngsbriggs -f data/chr22.fa.gz -e 0.1 -m nb data/Chr22_024_36_68_0097_eps10.sorted.MD.bam
+./ngsbriggs -m nb -e 0.1 -L -@ 4 -o scores.bam data/Chr22_024_36_68_0097_eps10.sorted.MD.coord.bam
 ```
-
-Decontamination: write a bam file where every read has its probability of being ancient
+With `-L` the length distributions of the ancient and modern reads are estimated as well:
 ```
-./ngsbriggs -m nb -e 0.1 -L -@ 4 -o Chr22_024_36_68_0097_eps10.sorted.MD.scores.bam \
-  data/Chr22_024_36_68_0097_eps10.sorted.MD.coord.bam
+mu_anc: 34.078795 (16.645787,51.511803), sigma_anc: 45.337037 (36.938339,53.735734), mu_mod: 145.002270 (144.795395,145.209145), sigma_mod: 1.000000 (-nan,-nan), ...
+```
+Every read in `scores.bam` gets the tags described below, e.g.
+```
+$ samtools view scores.bam | head -1 | cut -f 12-
+BQ:Z:BA@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@E	NM:i:0	MD:Z:43	AO:f:0.878108	AN:f:1	PD:f:6.81726e-06
+```
+Keep the reads that are probably ancient (samtools 1.12 or newer):
+```
+samtools view -b -e '[AN]>0.9' -o ancient.bam scores.bam
 ```
 
 ## OUTPUT BAM TAGS
