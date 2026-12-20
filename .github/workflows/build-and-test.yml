@@ -46,7 +46,7 @@ jobs:
     - name: Smoke test
       run: |
         ./ngsbriggs --version
-        ./ngsbriggs 2>&1 | grep "ngsbriggs -bam"
+        ./ngsbriggs --help | grep -F "ngsbriggs [options] <in.bam>"
 
     - name: Run tests
       run: make test
@@ -81,7 +81,7 @@ jobs:
     - name: Smoke test
       run: |
         ./ngsbriggs --version
-        ./ngsbriggs 2>&1 | grep "ngsbriggs -bam"
+        ./ngsbriggs --help | grep -F "ngsbriggs [options] <in.bam>"
 
     - name: Run tests
       run: make test
