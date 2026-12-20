@@ -138,7 +138,10 @@ void frag_array_reader(int len_limit, int& number, int*& length, double *& freq,
     char *buf = bufv.data();
     
     gz = gzopen(filename, "r");
-    assert(gz!=Z_NULL);
+    if(gz==Z_NULL){
+        fprintf(stderr,"[ngsbriggs] could not open the length file %s\n",filename);
+        exit(1);
+    }
     if (len_limit>0){
         while(gzgets(gz,buf,strlens)){
             length[n] = atoi(strtok(buf,"\n\t "));
@@ -168,30 +171,56 @@ void frag_array_reader(int len_limit, int& number, int*& length, double *& freq,
     }
 }
 
-void parse_table_data(const char* filename,double** table,int strlens){
-    //int numpos = MAXLENGTH*2;
-    //int numcolumn = 16 + 4;
-    int i = 0;
-    //double sumf = 0;
-    gzFile gz = Z_NULL;
+//Reads the mismatch table (the format written by --write-table): an optional header line
+//starting with "Dir.", then ncycle rows for the 5' end and ncycle rows for the 3' end, each
+//"5'|3' position" followed by the 16 counts AA..TT (more columns are ignored).
+//Row k of the 5' rows goes to table[k+1], row k of the 3' rows to table[k+ncycle+1].
+void parse_table_data(const char* filename,double** table,int strlens,int ncycle){
+    gzFile gz = gzopen(filename, "r");
+    if(gz==Z_NULL){
+        fprintf(stderr,"[ngsbriggs] could not open the mismatch table %s\n",filename);
+        exit(1);
+    }
     std::vector<char> bufv(strlens);
     char *buf = bufv.data();
-    
-    gz = gzopen(filename, "r");
-    assert(gz!=Z_NULL);
+    int n5 = 0, n3 = 0, lineno = 0;
     while(gzgets(gz,buf,strlens)){
-        //length[n] = atoi(strtok(buf,"\n\t "));
-        strtok(buf,"\t\n ");
-        strtok(NULL,"\t\n ");
-        for (int j=0;j<16;j++){
-            table[i][j+2]=atof(strtok(NULL,"\t\n "));
+        lineno++;
+        char *dir = strtok(buf,"\t\n\r ");
+        if(dir==NULL || strcmp(dir,"Dir.")==0)
+            continue;
+        int is5 = strcmp(dir,"5'")==0;
+        if(!is5 && strcmp(dir,"3'")!=0){
+            fprintf(stderr,"[ngsbriggs] %s line %d: expected a row starting with 5' or 3', got '%s'\n",filename,lineno,dir);
+            exit(1);
         }
-        i++;
-        //        sumf += freq[n];
-        //        n++;
+        int &nrow = is5 ? n5 : n3;
+        if(nrow==ncycle){
+            fprintf(stderr,"[ngsbriggs] %s line %d: more than %d rows for the %s end\n",filename,lineno,ncycle,dir);
+            exit(1);
+        }
+        double *row = table[1 + nrow + (is5 ? 0 : ncycle)];
+        if(strtok(NULL,"\t\n\r ")==NULL){
+            fprintf(stderr,"[ngsbriggs] %s line %d: no position column\n",filename,lineno);
+            exit(1);
+        }
+        for (int j=0;j<16;j++){
+            char *tok = strtok(NULL,"\t\n\r ");
+            char *end = NULL;
+            if(tok!=NULL)
+                row[j+2] = strtod(tok,&end);
+            if(tok==NULL || end==tok){
+                fprintf(stderr,"[ngsbriggs] %s line %d: expected 16 counts after the position\n",filename,lineno);
+                exit(1);
+            }
+        }
+        nrow++;
     }
-
     gzclose(gz);
+    if(n5!=ncycle || n3!=ncycle){
+        fprintf(stderr,"[ngsbriggs] %s: expected %d rows for each end, found %d for 5' and %d for 3'\n",filename,ncycle,n5,n3);
+        exit(1);
+    }
 }
 
 int tab_reader(char *tabname,int strlens,double** mm5p, double **mm3p,int ncycle){
@@ -205,7 +234,7 @@ int tab_reader(char *tabname,int strlens,double** mm5p, double **mm3p,int ncycle
     
     if(tabname){
         //parse_table_data(tabname, table);
-      parse_table_data(tabname,table,strlens);
+      parse_table_data(tabname,table,strlens,ncycle);
         fprintf(stderr,"The tab file %s has been inputted successfully \t %d\n",tabname,ncycle);
     }
     

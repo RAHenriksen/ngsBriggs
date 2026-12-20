@@ -42,24 +42,22 @@ int main(int argc, char **argv){
   double* bin_frag_freq = new double[STRLENS];
   
   arg_struct *mypars = NULL;
-   if(argc==1||(argc==2&&(strcasecmp(argv[1],"--help")==0||strcasecmp(argv[1],"-h")==0))){
+   if(argc==1){
      help_page(stderr);
-     return 0;
+     return 1;
    }
-   if(argc==2&&(strcasecmp(argv[1],"--version")==0||strcasecmp(argv[1],"-v")==0)){
-     fprintf(stderr,"\t-> ngsbriggs version %s: %s (htslib: %s) build(%s %s)\n",NGSBRIGGS_RELEASE,NGSBRIGGS_VERSION,hts_version(),__DATE__,__TIME__);
-     return 0;
-   }
+   mypars = pars_briggs(argc,argv);
+   if(mypars==NULL)
+     return 1;
    fprintf(stderr,"\t-> ngsbriggs version %s: %s (htslib: %s) build(%s %s)\n",NGSBRIGGS_RELEASE,NGSBRIGGS_VERSION,hts_version(),__DATE__,__TIME__);
 
+   //the command line, for the @PG line of the output bam
    kstring_t str_cli; str_cli.s=NULL;str_cli.l=str_cli.m=0;
-   ksprintf(&str_cli,"./ngsBriggs");;
-   for(int i=0;i<argc;i++)
-     ksprintf(&str_cli," %s",argv[0]);
-   mypars = pars_briggs(argc,argv);
-   
+   ksprintf(&str_cli,"ngsbriggs");
+   for(int i=1;i<argc;i++)
+     ksprintf(&str_cli," %s",argv[i]);
+
    my_tsk_struct = new tsk_struct[mypars->nthread];
-    assert(mypars);
     char* tabname = mypars->tab;
     const char* fastafile = mypars->ref;
     const char* lenname = mypars->len;
@@ -72,15 +70,18 @@ int main(int argc, char **argv){
 
 
     faidx_t *seq_ref = NULL;
-    seq_ref = fai_load(fastafile);
-    fprintf(stderr,"\t-> fasta load \n");
+    if (fastafile != NULL){
+        seq_ref = fai_load(fastafile);
+        if (seq_ref == NULL){
+            fprintf(stderr,"[ngsbriggs] could not load the reference %s (is it faidx indexed?)\n",fastafile);
+            return 1;
+        }
+        fprintf(stderr,"\t-> fasta load \n");
+    }
     
     int inference_type = 0;
-    if ((mypars->hts != NULL && tabname != NULL && bdamage != NULL) || (mypars->hts == NULL && tabname == NULL && bdamage == NULL)){
-        fprintf(stdout,"Please provide either a bamfile or a table!\n");
-        return 0;
-    }
-    else if (mypars->hts != NULL){
+    //pars_briggs has checked that exactly one complete input is given
+    if (mypars->hts != NULL){
         inference_type = 1;
     }
     else if(tabname != NULL && lenname != NULL){
@@ -354,7 +355,6 @@ int main(int argc, char **argv){
         kstring_t *kstr = new kstring_t;
         kstr->s = NULL;
         kstr->l = kstr->m = 0;
-        ksprintf(kstr,"%s\n","The misincorporting matrix is as follows:");
         ksprintf(kstr,"%s\n","Dir.\tPos.\tAA\tAC\tAG\tAT\tCA\tCC\tCG\tCT\tGA\tGC\tGG\tGT\tTA\tTC\tTG\tTT");
         for (int i=0; i<max_length;i++){
             ksprintf(kstr,"%s\t%d\t","5'",i+1);
@@ -385,17 +385,10 @@ int main(int argc, char **argv){
         kstring_t *kstr = new kstring_t;
         kstr->s = NULL;
         kstr->l = kstr->m = 0;
-        ksprintf(kstr,"%s\n","The raw length distribution is as follows:");
-        ksprintf(kstr,"%s%d\n","The number of length values is ",number);
+        //the format read by --len: length and relative frequency per line
         for (int k=0;k<number;k++){
             ksprintf(kstr,"%d\t%f\n",frag_len[k],frag_freq[k]);
         }
-        ksprintf(kstr,"%s\n","The binned length distribution is as follows:");
-        ksprintf(kstr,"%s%d\n","The number of binned length values is ",bin_num);
-        for (int k=0;k<bin_num;k++){
-            ksprintf(kstr,"%f\t%f\n",bin_frag_len[k],bin_frag_freq[k]);
-        }
-        //my_bgzf_write(fp,kstr->s,kstr->l);
         assert(bgzf_write(fp,kstr->s,kstr->l)==(ssize_t)kstr->l);
         kstr->l = 0;
         bgzf_close(fp);
@@ -515,7 +508,7 @@ int main(int argc, char **argv){
     }
 
     if (mypars->ihts==NULL){
-        fprintf(stdout,"Please provide bam file to calculate nucleotide likelihoods!\n");
+        //only the damage parameters were asked for
         return 0;
     }
     
@@ -524,7 +517,7 @@ int main(int argc, char **argv){
     kstr3->l = kstr3->m = 0;
  
     if (mypars->ihts!=NULL){
-      bam_hdr_t* hdr = calc_pp_pmd_prob(ref_name,mypars->hts,mypars->ohts,mapped_only,se_only,mapq,seq_ref,len_limit,len_min,model,contam_eps,invec2[0],invec2[1],invec2[2],invec2[3],distparam[0],distparam[1],distparam[2], distparam[3], mypars->dorecal,&str_cli,deam_rate_ct,deam_rate_ga,tol,l_check);
+      bam_hdr_t* hdr = calc_pp_pmd_prob(ref_name,mypars->ihts,mypars->ohts,mapped_only,se_only,mapq,seq_ref,len_limit,len_min,model,contam_eps,invec2[0],invec2[1],invec2[2],invec2[3],distparam[0],distparam[1],distparam[2], distparam[3], mypars->dorecal,&str_cli,deam_rate_ct,deam_rate_ga,tol,l_check);
       sam_hdr_destroy(hdr);
     }
     
