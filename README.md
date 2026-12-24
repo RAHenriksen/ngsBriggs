@@ -38,61 +38,104 @@ prints the release (the git tag), the exact git version, the htslib version and 
 
 ## USAGE
 ~~~~
-./ngsbriggs -bam -tab -ref -len -bdamage -rlens -ibam -iref -obam -otab -oinf -olen -model -eps -isrecal -nthread
-	-> -bam: The bam file for inference;
-	-> -tab: The table file for inference;
-	-> -ref: The reference file for inference;
-	-> -len: The length mass probability distribution file for inference;
-	-> -bdamage: The mismatch matrix in bdamage format for metagenomic framework;
-	-> -rlens: The read length distributions for metagenomic framework;
-	-> -ibam: The bam file for ancient strand fishing;
-	-> -iref: The reference file for ancient strand fishing;
-	-> -obam: The output bam file name;
-	-> -otab: The output table file name;
-	-> -oinf: The output inferred parameters file name;
-	-> -olen: The output length mass probability distribution file name;
-	-> -model: Specifying the model, either b (the biotin model) or nb (the non-biotin model);
-	-> -eps: The overall modern contamination rate, the value should be within the interval [0,1);
-	-> -isrecal: Choose 1 if recalibration based on length is needed, otherwise 0 (default);
-	-> -nthread: Choose the number of threads to speed up the recalibration process;
-	-> -v|--version: Print ngsBriggs version, git commit and htslib version.
+Usage:   ngsbriggs [options] <in.bam>
+         ngsbriggs [options] --tab FILE --len FILE
+         ngsbriggs [options] --bdamage FILE --rlens FILE
+
+Input:
+  -f, --fasta-ref FILE     faidx-indexed reference; without it the reference is
+                           reconstructed from the MD tags of the reads
+      --tab FILE           mismatch table (as written by --write-table) instead of a bam file
+      --len FILE           read length distribution for --tab: length and count per line
+      --bdamage FILE       mismatch matrix from metaDMG instead of a bam file
+      --rlens FILE         read length distribution from metaDMG for --bdamage
+
+Model:
+  -m, --model STR          b (biotin, Roche 454) or nb (non-biotin, Illumina) [nb]
+  -e, --contamination FLOAT
+                           fraction of modern contaminant reads, in [0,1) [0]
+
+Per read output (bam input only):
+  -o, --output FILE        write all reads of <in.bam> to FILE with the AN, AO and PD tags
+  -L, --length-model       also estimate the length distributions of ancient and modern
+                           reads and use them in AN (AO is then the score without them)
+  -@, --threads INT        threads for --length-model [1]
+
+Other output (bgzip compressed):
+      --write-table FILE   mismatch table
+      --write-lengths FILE read length distribution
+      --write-params FILE  estimated damage parameters
+
+  -h, --help               print this help and exit
+      --version            print the version and exit
 ~~~~
 
-If no reference is given with `-bam`/`-ibam`, the reference is reconstructed from the MD tags of the reads.
-
-The inferred parameters (lambda, delta, delta_s, nu with 95% confidence intervals) are printed to the terminal. Files are only written when asked for with `-obam`, `-otab`, `-oinf` or `-olen`; `-otab`, `-oinf` and `-olen` are bgzip-compressed.
+The estimated damage parameters (lambda, delta, delta_s, nu with 95% confidence intervals) are printed to stderr. Files are only written when asked for with `-o`, `--write-table`, `--write-lengths` or `--write-params`. The files from `--write-table` and `--write-lengths` can be given back with `--tab` and `--len`, and then give the same estimates as the bam file. Wrong or missing options give a message starting with `[ngsbriggs]` and exit code 1.
 
 ## EXAMPLES
-The example data is in `data/`; run the examples from the top directory.
+The example data is in `data/` and is simulated with [NGSNGS](https://github.com/RAHenriksen/NGSNGS) with the damage parameters nu=0.024, lambda=0.36, delta_s=0.68 and delta=0.0097 (hence the file names); the `_eps10` files have 10% modern contamination. Run the examples from the top directory. Everything ngsbriggs reports is written to stderr.
 
-Inference of Briggs parameters in three different ways
+### 1. Estimate the damage parameters from a bam file
 ```
-./ngsbriggs -bam data/Chr22_024_36_68_0097.sorted.MD.bam -ref data/chr22.fa.gz -model nb
-./ngsbriggs -model nb -bdamage data/Chr22_024_36_68_0097.bdamage.gz -rlens data/Chr22_024_36_68_0097.rlens.gz
-./ngsbriggs -tab data/mismatch2.txt -len data/len.txt -model nb
+./ngsbriggs -f data/chr22.fa.gz -m nb data/Chr22_024_36_68_0097.sorted.MD.bam
+```
+The last line has the estimates with their 95% confidence intervals:
+```
+lambda: 0.330084 (0.286906,0.373262), delta: 0.007555 (0.003603,0.011507), delta_s: 0.682208 (0.564455,0.799960), nu: 0.000996 (-0.011024,0.013017), nfunctioncalls: 36 ngradientcalls: 36, llh: -4.952897.
+```
+`delta` is the deamination rate in double-stranded regions (delta_d in the paper), `delta_s` the rate in single-stranded overhangs, `lambda` the overhang length parameter and `nu` the nick rate. Before it, the C->T and G->A frequencies of the first five positions from each end are printed. Without `-f` the reference is reconstructed from the MD tags. Use `-m b` for libraries built with biotinylated adapters (Roche 454).
+
+To keep only the estimates:
+```
+./ngsbriggs -f data/chr22.fa.gz -m nb data/Chr22_024_36_68_0097.sorted.MD.bam 2>&1 | grep '^lambda'
+./ngsbriggs -f data/chr22.fa.gz -m nb --write-params params.txt.gz data/Chr22_024_36_68_0097.sorted.MD.bam
 ```
 
-Inference of Briggs parameters with 10% modern contamination
+### 2. With modern contamination
+The fraction of modern contaminant reads is not estimated by ngsbriggs; give it with `-e`, e.g. from Schmutzi or ContaMix:
 ```
-./ngsbriggs -bam data/Chr22_024_36_68_0097_eps10.sorted.MD.bam -ref data/chr22.fa.gz -eps 0.1 -model nb
+./ngsbriggs -f data/chr22.fa.gz -m nb -e 0.1 data/Chr22_024_36_68_0097_eps10.sorted.MD.bam
 ```
 
-Decontamination: write a bam file where every read has its probability of being ancient
+### 3. From a mismatch table or metaDMG output instead of a bam file
 ```
-./ngsbriggs -bam data/Chr22_024_36_68_0097_eps10.sorted.MD.coord.bam -model nb -eps 0.1 \
-  -ibam data/Chr22_024_36_68_0097_eps10.sorted.MD.coord.bam \
-  -obam Chr22_024_36_68_0097_eps10.sorted.MD.scores.bam -isrecal 1 -nthread 4
+./ngsbriggs -m nb --tab data/mismatch2.txt --len data/len.txt
+./ngsbriggs -m nb --bdamage data/Chr22_024_36_68_0097.bdamage.gz --rlens data/Chr22_024_36_68_0097.rlens.gz
+```
+A bam file can be summarised once, and the small table and length files used afterwards; they give the same estimates as the bam file:
+```
+./ngsbriggs -f data/chr22.fa.gz -m nb --write-table tab.gz --write-lengths len.gz data/Chr22_024_36_68_0097.sorted.MD.bam
+./ngsbriggs -m nb --tab tab.gz --len len.gz
+```
+
+### 4. Score every read and remove the modern contamination
+```
+./ngsbriggs -m nb -e 0.1 -L -@ 4 -o scores.bam data/Chr22_024_36_68_0097_eps10.sorted.MD.coord.bam
+```
+With `-L` the length distributions of the ancient and modern reads are estimated as well:
+```
+mu_anc: 34.078795 (16.645787,51.511803), sigma_anc: 45.337037 (36.938339,53.735734), mu_mod: 145.002270 (144.795395,145.209145), sigma_mod: 1.000000 (-nan,-nan), ...
+```
+Every read in `scores.bam` gets the tags described below, e.g.
+```
+$ samtools view scores.bam | head -1 | cut -f 12-
+BQ:Z:BA@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@E	NM:i:0	MD:Z:43	AO:f:0.878108	AN:f:1	PD:f:6.81726e-06
+```
+Keep the reads that are probably ancient (samtools 1.12 or newer):
+```
+samtools view -b -e '[AN]>0.9' -o ancient.bam scores.bam
 ```
 
 ## OUTPUT BAM TAGS
-With `-ibam` and `-obam`, every read of the `-ibam` file is written to `-obam` with these float tags:
+With `-o`, every read of the input bam file is written to the output with these float tags:
 
-| Tag | `-isrecal 0` | `-isrecal 1` |
+| Tag | without `-L` | with `-L` |
 |---|---|---|
 | `AN` | posterior probability that the read is ancient, from the deamination pattern (within 30 bp) | posterior probability that the read is ancient, from the deamination pattern and the fragment length distribution |
-| `AO` | – | as `AN` with `-isrecal 0` (deamination pattern only) |
+| `AO` | – | as `AN` without `-L` (deamination pattern only) |
 | `PD` | probability of postmortem damage on the read | same |
 
+The command line is stored in an `@PG` line of the output header.
 
 ## LIMITATIONS
 ngsBriggs has the following restrictions when inferring the Briggs parameters and using these to decontaminate ancient samples. These will be addressed in future releases.

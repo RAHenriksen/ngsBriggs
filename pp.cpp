@@ -12,6 +12,7 @@
 #include <htslib/faidx.h>
 #include "likelihood.h"
 #include "pp.h"
+#include "version.h"
 #include "misc.h"
 #include "profile.h"
 
@@ -930,7 +931,7 @@ bam_hdr_t* calc_pp_pmd_prob(char *ref_name,char *ifname, char* ofname, int mappe
     }
     
     bam_hdr_t  *hdr = sam_hdr_read(in);
-    sam_hdr_add_pg(hdr,"metadamage_briggs","VN","1.0","CL",str_cli->s, NULL);
+    sam_hdr_add_pg(hdr,"ngsbriggs","VN",NGSBRIGGS_VERSION,"CL",str_cli->s, NULL);
     assert(sam_hdr_write(out, hdr) >= 0);
     
     bam1_t *b = bam_init1();
